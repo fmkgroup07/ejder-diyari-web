@@ -2270,7 +2270,7 @@ function hallTick(dt){P.x=clamp(P.x,HX-HW+26,HX+HW-26);P.y=clamp(P.y,HY-HH+96,HY
  if(n!==nearNPC){nearNPC=n;const b=$('bTalk');b.classList.toggle('on',!!n);if(n)b.textContent=n.name}
  if(DUEL)duelTick(dt)}
 function hallTap(w){for(const u in HALL.others){const o=HALL.others[u];if(Math.hypot(o.x-w.x,o.y-14-w.y)<30){openPM(u,o.n);return true}}
- for(const c of HOBJ){if(c.id==='hfire')continue;if(Math.hypot(c.x-w.x,c.y-w.y)<55){if(Math.hypot(c.x-P.x,c.y-P.y)<200)openNPC(c);else toast(c.name+' ile konuşmak için yanına git');return true}}return false}
+ for(const c of HOBJ){if(c.id==='hfire')continue;if(Math.hypot(c.x-w.x,c.y-w.y)<55&&Math.hypot(c.x-P.x,c.y-P.y)<150){openNPC(c);return true}}return false}
 function hallPlayers(){return Object.values(HALL?HALL.others:{}).filter(o=>!SOC.blocks[o.uid])}
 function openRing(){const ps=hallPlayers();openModal('Düello Halkası','<p class="dim">Salondaki bir oyuncuyu canlı düelloya davet et. Kabul ederse ikiniz de halkaya ışınlanırsınız. Süre 2 dakika, iksir yok.</p>'+(ps.length?ps.map(o=>'<div class="sr"><span><b>'+esc(o.n)+'</b> <span class="dim">'+CLS[o.ch.cls].n+' · Lv '+o.lv+'</span></span><button class="btn sm gold" data-act="duinv" data-k="'+esc(o.uid)+'" data-n="'+esc(o.n)+'">Düello daveti</button></div>').join(''):'<p class="dim c">'+(SOC.on?'Şu an salonda başka oyuncu yok.':'Hesapla giriş yapınca diğer oyuncuları görürsün.')+'</p>')+(P.duel?'<p class="dim c">Düello kaydın: '+(P.duel.w|0)+' galibiyet / '+(P.duel.l|0)+' yenilgi</p>':''),'ring')}
 function drawHall(){const vw=W/SC,vh=H/SC,x0=HX-HW,y0=HY-HH;ctx.fillStyle='#120d09';ctx.fillRect(CAM.x-60,CAM.y-60,vw+120,vh+120);
@@ -2309,7 +2309,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.17',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.18',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -2966,7 +2966,7 @@ function demoInit(){P=attachRuntime(newChar('Demo','savasci'));recalc();P.map=0;
 /* ---------- input ---------- */
 function screenToWorld(x,y){return{x:CAM.x+x/SC,y:CAM.y+y/SC}}
 cv.addEventListener('pointerdown',e=>{ac();cvDownAt=Date.now();if(!running||paused||P.dead)return;
- const w=screenToWorld(e.clientX,e.clientY);if(HALL){if(hallTap(w))return}else if(WP&&worldTap(w))return;if(!HALL)for(const n of NPCS){if(Math.hypot(n.x-w.x,n.y-12-w.y)<42){if(Math.hypot(n.x-P.x,n.y-P.y)<200){openNPC(n);return}toast(n.name+' ile konuşmak için yanına git');return}}
+ const w=screenToWorld(e.clientX,e.clientY);if(HALL){if(hallTap(w))return}else if(WP&&worldTap(w))return;if(!HALL)for(const n of NPCS){if(Math.hypot(n.x-w.x,n.y-12-w.y)<42){if(Math.hypot(n.x-P.x,n.y-P.y)<150){openNPC(n);return}}}
  if(e.clientX<W*.45){if(joy.id===null){joy.ld=null;joy.inL=false;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.px=e.clientX;joy.py=e.clientY;joy.x=joy.y=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}}}else basicAttack()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy),R=55*U;if(d>R){joy.ox=e.clientX-dx/d*R;joy.oy=e.clientY-dy/d*R;dx=dx/d*R;dy=dy/d*R}joy.px=joy.ox+dx;joy.py=joy.oy+dy;const m=Math.hypot(dx,dy)/R;joy.x=m<.15?0:dx/R;joy.y=m<.15?0:dy/R;if(m>.5){joy.ld={x:dx/R/m,y:dy/R/m};if(joy.lock)joy.lock={x:joy.ld.x,y:joy.ld.y}}});
 const jEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joy.inL=false}};cv.addEventListener('pointerup',jEnd);cv.addEventListener('pointercancel',jEnd);
