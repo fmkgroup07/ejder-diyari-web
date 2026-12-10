@@ -579,7 +579,7 @@ function publicChar(){return{name:P.name,cls:P.cls,lv:P.lv,eq:P.eq}}
 
 /* ---------- character ---------- */
 let P=null,S={};
-const PKEYS=['tamp','gm','gems','sq','v','name','cls','lv','xp','gold','shards','scroll','potH','potM','eggs','quest','qProg','map','st','pts','sk','arena','duel','eq','bag','pets','pet','story','kills','mlv','mxp','cos','cosE','dl','dq','lgw','szc','mnt','mntE','iid','created','played','x','y'];
+const PKEYS=['tamp','gm','gems','sq','v','name','cls','lv','xp','gold','shards','scroll','potH','potM','eggs','quest','qProg','map','st','pts','sk','arena','duel','eq','bag','pets','pet','story','kills','mlv','mxp','cos','cosE','dl','dq','lgw','szc','mnt','mntE','bkt','iid','created','played','x','y'];
 function emptyEq(){const e={};for(const s of SLOTS)e[s]=null;return e}
 function newChar(name,cls){const c={v:4,name,cls,lv:1,xp:0,gold:120,shards:0,scroll:0,potH:25,potM:15,eggs:0,quest:0,qProg:0,map:0,st:{hp:0,sp:0,atk:0,def:0,mag:0},pts:0,sk:emptySk(),eq:emptyEq(),bag:[],pets:[],pet:-1,gems:{},sq:{done:{},cur:null},
  story:{intro:false,ch:Array(MAPS.length).fill(false),boss:Array(MAPS.length).fill(false),end:false},kills:0,iid:1,created:Date.now(),played:0,x:SPAWN.x,y:SPAWN.y};
@@ -699,7 +699,7 @@ function sqDrop(){P.sq.cur=null;save();openOzan()}
 
 /* ---------- runtime world state ---------- */
 let E=[],DROPS=[],TX=[],PT=[],FX=[],TELE=[],PTELE=[],STQ=[],MBQ=[],PROJ=[],EPROJ=[],RAINS=[];
-let bossT=0,curZone='',paused=true,running=false,shake=0,atkHeld=false,nearNPC=null,saveT=5,hudT=0,miniT=0,spawnT=0,time=0,fullMsgT=0,hitSnd=0,slot=0,curModal='',CAM={x:0,y:0},demoA=0;
+const BRESP=300;let bossT=0,curZone='',paused=true,running=false,shake=0,atkHeld=false,nearNPC=null,saveT=5,hudT=0,miniT=0,spawnT=0,time=0,fullMsgT=0,hitSnd=0,slot=0,curModal='',CAM={x:0,y:0},demoA=0;
 const SET={snd:true,vib:true,auto:true,rank:true,others:true,mus:55,sfx:80,gfx:'auto',fps:60,eco:true};
 const joy={id:null,ox:0,oy:0,x:0,y:0,px:0,py:0,lock:null,inL:false,ld:null};
 const keys={};
@@ -811,7 +811,7 @@ function spawnStone(zi){const p=randPosInZone('z'+zi,600);if(!p)return;const lv=
 function spawnZB(zi){const k=MAPS[P.map].mons[zi],[a,rad]=ZBPOS[zi];const e=spawnEnemy(k,CX+Math.cos(a)*rad,CY+Math.sin(a)*rad,Math.min(MAXLV,zoneLv(P.map,zi)+6));e.mb=true;e.zi=zi;e.name=MON[k].zb;e.hp=e.maxHp=Math.round(e.maxHp*7);e.atk=Math.round(e.atk*1.3);e.def=Math.round(e.def*1.2);e.xp=Math.round(e.xp*10);e.gold=[e.gold[0]*8,e.gold[1]*8];e.r=Math.round(e.r*1.6);e.aggroR=280;e.spd*=.9;return e}
 function spawnBoss(){spawnEnemy(MAPS[P.map].boss,LX,LY,bossLv(P.map))}
 function ringSpawn(rmin,rmax){const a=rnd(0,6.283),r=rnd(rmin,rmax);const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(x<60||y<60||x>WORLD-60||y>WORLD-60)return;const z=zoneAt(x,y);if(z==='v'||z==='l')return;spawnZone(+z[1],x,y)}
-function initWorld(){E=[];DROPS=[];TX=[];PT=[];FX=[];TELE=[];PTELE=[];STQ=[];MBQ=[];PROJ=[];EPROJ=[];RAINS=[];for(let zi=0;zi<4;zi++)for(let k=0;k<3;k++)spawnStone(zi);spawnBoss();bossT=0;for(let zi=0;zi<4;zi++)spawnZB(zi);for(let i=0;i<110;i++)ringSpawn(420,1300)}
+function initWorld(){E=[];DROPS=[];TX=[];PT=[];FX=[];TELE=[];PTELE=[];STQ=[];MBQ=[];PROJ=[];EPROJ=[];RAINS=[];for(let zi=0;zi<4;zi++)for(let k=0;k<3;k++)spawnStone(zi);{const now=Date.now(),bk=P.bkt||(P.bkt={}),rb=((bk['b'+P.map]||0)+BRESP*1e3-now)/1000;if(rb<=0){spawnBoss();bossT=0}else bossT=Math.min(rb,BRESP);for(let zi=0;zi<4;zi++){const rz=((bk['z'+P.map+'_'+zi]||0)+BRESP*1e3-now)/1000;if(rz<=0)spawnZB(zi);else MBQ.push({zi,t:Math.min(rz,BRESP)})}}for(let i=0;i<110;i++)ringSpawn(420,1300)}
 function manageSpawns(dt){spawnT-=dt;if(spawnT>0)return;spawnT=.4;
  for(const e of E)if(!e.dead&&!e.stone&&!e.boss&&!e.mb&&!e.aggro&&dist(e,P)>1700)e.dead=true;
  let cnt=0;for(const e of E)if(!e.dead&&!e.stone&&!e.boss&&!e.mb)cnt++;
@@ -886,8 +886,8 @@ function killEnemy(e){if(e.dead)return;if(e.clone){e.dead=true;burst(e.x,e.y,'#f
  const q=QUESTS[P.quest];if(q&&q.t===e.k&&q.map===P.map&&P.qProg<q.n&&P.lv>=(q.req||1)){P.qProg++;if(P.qProg>=q.n)toast("Görev tamamlandı! Muhtar'a dön.")}
  sqKill(e);gwAdd(e.boss?100:e.mb?20:e.stone?10:1);
  if(e.stone){STQ.push({zi:e.zi,t:45});toast('Ruh Taşı parçalandı!');SFX.boom()}
- if(e.mb){MBQ.push({zi:e.zi,t:90});toast(e.name+' yenildi!',true,'#ffb35c');SFX.boom();vib(120)}
- if(e.boss&&!e.wb){bossT=180;toast(e.name+' yenildi!',true);shake=14;SFX.boom();vib(200);bossStory(P.map)}}
+ if(e.mb){MBQ.push({zi:e.zi,t:BRESP});(P.bkt||(P.bkt={}))['z'+P.map+'_'+e.zi]=Date.now();save();toast(e.name+' yenildi!',true,'#ffb35c');SFX.boom();vib(120)}
+ if(e.boss&&!e.wb){bossT=BRESP;(P.bkt||(P.bkt={}))['b'+P.map]=Date.now();save();toast(e.name+' yenildi!',true);shake=14;SFX.boom();vib(200);bossStory(P.map)}}
 function dropItem(x,y,it){DROPS.push({x:x+rnd(-26,26),y:y+rnd(-26,26),k:'item',it,t:150});if(it.r>=3)toast(RAR[it.r].n+' eşya düştü: '+itemName(it),it.r>=5,RAR[it.r].c);if(it.r>=2)SFX.item(it.r)}
 function dropLoot(e){const g=rndi(e.gold[0],e.gold[1]);DROPS.push({x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),k:'gold',a:g,t:60});
  if(Math.random()<(e.boss||e.mb?1:e.stone?.4:.035))DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'potH',a:e.boss?6:e.mb?3:1,t:60});
@@ -1023,7 +1023,7 @@ function update(dt){time+=dt;if(HALL&&running)hallFrame(dt);if(running&&P)worldF
  if(ARENA){arenaTick(dt);E=E.filter(e=>!e.dead||e.clone);saveT-=dt;if(saveT<=0){saveT=5;save()}return}
  for(const s of STQ){s.t-=dt;if(s.t<=0){s.done=true;spawnStone(s.zi)}}STQ=STQ.filter(s=>!s.done);
  for(const s of MBQ){s.t-=dt;if(s.t<=0){s.done=true;spawnZB(s.zi)}}MBQ=MBQ.filter(s=>!s.done);
- if(!E.some(e=>e.boss&&!e.dead)){bossT-=dt;if(bossT<=0){spawnBoss();bossT=180}}
+ if(!E.some(e=>e.boss&&!e.dead)){bossT-=dt;if(bossT<=0){spawnBoss();bossT=BRESP}}
  manageSpawns(dt);E=E.filter(e=>!e.dead);
  let n=null,nd=85;if(!P.dead)for(const c of NPCS){const dd=Math.hypot(c.x-P.x,c.y-P.y);if(dd<nd){nd=dd;n=c}}
  if(n!==nearNPC){nearNPC=n;const b=$('bTalk');b.classList.toggle('on',!!n);if(n)b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+(n.id==='portal'?'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>':'<path d="M4 5h16v11H9l-5 4z"/>')+'</svg><span><small>'+(n.id==='portal'?'Kullan':'Konuş')+'</small>'+esc(n.name)+'</span>'}
@@ -1849,6 +1849,7 @@ function validChar(s){if(!s||typeof s!=='object'||!CLS[s.cls]||typeof s.name!=='
  if(s.dq&&typeof s.dq==='object'){const ob=o=>{const r={};if(o&&typeof o==='object')for(const k in o)if(k.length<12)r[k]=typeof o[k]==='number'?D(o[k]):1;return r};c.dq={d:D(s.dq.d),w:D(s.dq.w),dp:ob(s.dq.dp),wp:ob(s.dq.wp),cl:ob(s.dq.cl)}}
  c.cos=Array.isArray(s.cos)?[...new Set(s.cos.filter(k=>COSB[k]))]:[];if(c.cos.includes(s.cosE))c.cosE=s.cosE;
  c.mnt=Array.isArray(s.mnt)?[...new Set(s.mnt.filter(k=>MNTB[k]))]:[];if(c.mnt.includes(s.mntE))c.mntE=s.mntE;
+ c.bkt={};if(s.bkt&&typeof s.bkt==='object'){const now=Date.now();for(const k in s.bkt){const v=s.bkt[k];if(/^[bz]\d{1,2}(_\d)?$/.test(k)&&typeof v==='number'&&v>now-BRESP*1e3&&v<=now+6e4)c.bkt[k]=v}}
  c.sq=sqClean(s.sq);c.gm=!!s.gm;c.tamp=!!s.tamp;if(!c.gm&&!c.tamp){const w=cheatCheck(s,c);if(w.length){c.tamp=true;try{console.warn('Ejder kayıt kontrolü:',w.join(','))}catch(e){}}}
  c.iid=Math.max(+s.iid||1,c.iid);return c}
 /* eski (3.x) kaydı 4.0 karakterine çevir */
@@ -2309,7 +2310,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.18',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.19',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -3003,7 +3004,7 @@ function loop(t){requestAnimationFrame(loop);let cap=+SET.fps||0;if(SET.eco)cap=
  updFx(paused&&running?0:dt);render();gfxFrame(dt,performance.now()-t0);
  if(running){hudT-=dt;if(hudT<=0){hudT=.1;hud()}miniT-=dt;if(miniT<=0){miniT=.3;drawMini()}}}
 requestAnimationFrame(loop);
-window.__game={SFX,get joy(){return joy},get WB(){return WB},dqAdd,get P(){return P},get E(){return E},get S(){return S},mkItem,dropItem,openBag,openStat,openAlch,openPortal,openSmith,openShop,openPets,recalc,warp,gainXp,hatchPet,useSkill,Combat,calcStats,startGame,newChar,toMenu,spawnZone,openRank,openGameMenu,openSkills,useSkill,closeModal,openArena,arenaStart,hallEnter,hallLeave,SOC,RT,FR,SRV,CLOUD,warp,get WP(){return WP},openChat,openSocial,openPM,chLegal,chApply,chStatus,chessClick,get HALL(){return HALL},get DUEL(){return DUEL},get CHESS(){return CHESS},get ARENA(){return ARENA},get arOpps(){return arOpps},mkBot,powerOf,snapOf,drawPreview,GFX,openDepo,calcStats,Combat,monStats,xpNeed,MAPS,zoneLv,tierForLv,MON,drawEnemyP:(c,e)=>{const o=ctx;ctx=c.getContext('2d');try{drawEnemy(e)}finally{ctx=o}},openMarket,mktCollect,MUS,musSet,setVol,openOzan,openMuhtar,openMap,SQBYID,sqKill,SET,openAlch,get MUSG(){return MUSG},get AC(){return AC}};
+window.__game={SFX,killEnemy,get joy(){return joy},get WB(){return WB},dqAdd,get P(){return P},get E(){return E},get S(){return S},mkItem,dropItem,openBag,openStat,openAlch,openPortal,openSmith,openShop,openPets,recalc,warp,gainXp,hatchPet,useSkill,Combat,calcStats,startGame,newChar,toMenu,spawnZone,openRank,openGameMenu,openSkills,useSkill,closeModal,openArena,arenaStart,hallEnter,hallLeave,SOC,RT,FR,SRV,CLOUD,warp,get WP(){return WP},openChat,openSocial,openPM,chLegal,chApply,chStatus,chessClick,get HALL(){return HALL},get DUEL(){return DUEL},get CHESS(){return CHESS},get ARENA(){return ARENA},get arOpps(){return arOpps},mkBot,powerOf,snapOf,drawPreview,GFX,openDepo,calcStats,Combat,monStats,xpNeed,MAPS,zoneLv,tierForLv,MON,drawEnemyP:(c,e)=>{const o=ctx;ctx=c.getContext('2d');try{drawEnemy(e)}finally{ctx=o}},openMarket,mktCollect,MUS,musSet,setVol,openOzan,openMuhtar,openMap,SQBYID,sqKill,SET,openAlch,get MUSG(){return MUSG},get AC(){return AC}};
 }
 </script>
 </body>
