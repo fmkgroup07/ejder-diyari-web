@@ -2385,7 +2385,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.30',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.31',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -2416,14 +2416,17 @@ function srvLost(){if(HALL&&HALL.srv){HALL.srv=false;HALL.others={};if(SOC.on){r
 const MOBS={room:null,s:{},q:[],pc:{},joinT:0,
  on(){return !!(SRV.ok&&SRV.R&&SRV.R.srv&&this.room==='w'+P.map)},
  hold(){return !!(SRV.ok&&SRV.R&&SRV.R.srv&&this.room!=='w'+P.map&&Date.now()-this.joinT<5000)},
- pos(id){const k=P.map+'_'+id;if(k in this.pc)return this.pc[k];let sd=P.map*1009+id*7919+17;const r=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};let o=null;for(let i=0;i<60&&!o;i++){const x=300+r()*5400,y=300+r()*5400,z=zoneAt(x,y);if(z&&z[0]==='z')o={x,y,zi:+z[1]}}return this.pc[k]=o},
+ pos(id){const k=P.map+'_'+id;if(k in this.pc)return this.pc[k];let sd=P.map*1009+id*7919+17;const r=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const zi=id<20?0:id<35?1:id<61?2:3,R=[[450,1250],[1350,1850],[1950,2400],[2500,2850]][zi],j=id-[0,20,35,61][zi]+.5,o1=(P.map*.137)%1,o2=(P.map*.291)%1;let o=null;
+  for(let i=0;i<12&&!o;i++){const u=(j*.7548776662+o1+(i?r():0))%1,v=(j*.5698402910+o2+(i?r()*.1:0))%1,rad=Math.sqrt(R[0]*R[0]+v*(R[1]*R[1]-R[0]*R[0])),an=u*6.2832,x=3000+Math.cos(an)*rad,y=3000+Math.sin(an)*rad,z=zoneAt(x,y);if(z&&z[0]==='z')o={x,y,zi:+z[1]}}
+  return this.pc[k]=o},
  key(d,zi){const X=XMON[P.map];return d.v>0&&X&&X[d.v-1]?X[d.v-1][0]:MAPS[P.map].mons[zi]},
  live(id){for(const e of E)if(e.sid===id&&!e.dead)return e;return null},
  spawn(id){const d=this.s[id];if(!d||d.x==null)return;if(d.big){const e=spawnEnemy(MAPS[P.map].boss,d.x,d.y,bossLv(P.map));e.sid=id;e.tg=d.tg||'';e.big=true;e.name='Dev '+e.name;e.hp=e.maxHp=Math.round(e.maxHp*4);e.aggroR=380;e.xp=Math.round(e.xp*3);if(d.f>0)e.hp=Math.max(1,Math.round(e.maxHp*(1-d.f/1000)));SRV.send({t:'mmax',id,max:e.maxHp});return}
-  const zz=zoneAt(d.x,d.y),zi=Math.max(0,Math.min(3,zz&&zz[0]==='z'?+zz[1]:0));const e=spawnEnemy(this.key(d,zi),d.x,d.y,Math.min(MAXLV,bossLv(P.map),zoneLv(P.map,zi)+d.lo));e.sid=id;e.tg=d.tg||'';if(d.el)makeElite(e);if(d.f>0)e.hp=Math.max(1,Math.round(e.maxHp*(1-d.f/1000)));SRV.send({t:'mmax',id,max:e.maxHp})},
+  const zz=zoneAt(d.x,d.y),zi=Math.max(0,Math.min(3,zz&&zz[0]==='z'?+zz[1]:0));const e=spawnEnemy(this.key(d,zi),d.x,d.y,Math.min(MAXLV,bossLv(P.map),zoneLv(P.map,zi)+d.lo));e.sid=id;e.tg=d.tg||'';if(d.el&&(P.map>0||zi>0))makeElite(e);if(d.f>0)e.hp=Math.max(1,Math.round(e.maxHp*(1-d.f/1000)));SRV.send({t:'mmax',id,max:e.maxHp})},
  tick(){const L=new Set(),rp=[];for(const e of E){if(e.dead)continue;if(e.sid!=null)L.add(e.sid);else if(!e.stone&&!e.boss&&!e.mb&&!e.clone&&!e.remote&&!e.wb&&!e.aggro&&!e.elite)e.dead=true}
   for(const id in this.s){const i=+id,d=this.s[id];if(d.x==null){if(!d.rep){const p=this.pos(i);if(p){d.rep=1;const k=MON[this.key(d,p.zi)]||{};rp.push([i,Math.round(p.x),Math.round(p.y),k.spd||80,k.rng?1:0,zoneLv(P.map,p.zi)])}}continue}if(L.has(i))continue;if(Math.hypot(d.x-P.x,d.y-P.y)<1100)this.spawn(i)}
-  if(rp.length)SRV.send({t:'mpos',p:rp.slice(0,60)})},
+  for(let q=0;q<rp.length;q+=50)SRV.send({t:'mpos',p:rp.slice(q,q+50)})},
  follow(e,dt){const d=this.s[e.sid];if(d&&d.x!=null){const ox=e.x,oy=e.y,k=Math.min(1,dt*9);e.x+=(d.x-e.x)*k;e.y+=(d.y-e.y)*k;if(Math.hypot(d.x-e.x,d.y-e.y)>300){e.x=d.x;e.y=d.y}if(Math.hypot(e.x-ox,e.y-oy)>.15){e.walk+=dt;e.fa=Math.atan2(e.y-oy,e.x-ox)}}
   e.aggro=e.prov=!!(d&&d.tg&&d.tg===SOC.me)&&!P.dead&&zoneAt(P.x,P.y)!=='v';if(e.stun>0){e.stun-=dt;return}e.atkT-=dt;if(!e.aggro)return;
   const dx=P.x-e.x,dy=P.y-e.y,dd=Math.hypot(dx,dy)||1;e.fa=Math.atan2(dy,dx);
