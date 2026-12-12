@@ -600,7 +600,7 @@ function publicChar(){return{name:P.name,cls:P.cls,lv:P.lv,eq:P.eq}}
 
 /* ---------- character ---------- */
 let P=null,S={};
-const PKEYS=['tamp','gm','gems','sq','v','name','cls','lv','xp','gold','shards','scroll','potH','potM','eggs','quest','qProg','map','st','pts','sk','arena','duel','eq','bag','pets','pet','story','kills','mlv','mxp','cos','cosE','dl','dq','lgw','szc','mnt','mntE','bkt','iid','created','played','x','y'];
+const PKEYS=['tamp','gm','gems','sq','v','name','cls','lv','xp','gold','shards','scroll','potH','potM','eggs','quest','qProg','map','st','pts','sk','arena','duel','eq','bag','pets','pet','story','kills','mlv','mxp','cos','cosE','dl','dq','lgw','szc','mnt','mntE','bkt','charm','iid','created','played','x','y'];
 function emptyEq(){const e={};for(const s of SLOTS)e[s]=null;return e}
 function newChar(name,cls){const c={v:4,name,cls,lv:1,xp:0,gold:120,shards:0,scroll:0,potH:25,potM:15,eggs:0,quest:0,qProg:0,map:0,st:{hp:0,sp:0,atk:0,def:0,mag:0},pts:0,sk:emptySk(),eq:emptyEq(),bag:[],pets:[],pet:-1,gems:{},sq:{done:{},cur:null},
  story:{intro:false,ch:Array(MAPS.length).fill(false),boss:Array(MAPS.length).fill(false),end:false},kills:0,iid:1,created:Date.now(),played:0,x:SPAWN.x,y:SPAWN.y};
@@ -831,7 +831,7 @@ function makeElite(e){e.elite=true;e.name='Elit '+e.name;e.hp=e.maxHp=Math.round
 function randPosInZone(z,minP){for(let i=0;i<500;i++){const x=rnd(80,WORLD-80),y=rnd(80,WORLD-80);if(zoneAt(x,y)!==z)continue;if(Math.hypot(x-P.x,y-P.y)<minP)continue;return{x,y}}return null}
 function spawnStone(zi){const p=randPosInZone('z'+zi,600);if(!p)return;const lv=zoneLv(P.map,zi)+3,s=monStats(MAPS[P.map].mons[zi],lv);E.push({k:'stone',zi,name:'Ruh Taşı',lv,tier:tierForLv(lv),x:p.x,y:p.y,sx:p.x,sy:p.y,hp:s.hp*8,maxHp:s.hp*8,def:s.def,r:20,xp:s.xp*6,gold:[s.gold[0]*5,s.gold[1]*5],stone:true,waves:3,hurtT:0,dead:false,fa:0,aggro:false,walk:0,lunge:0,bl:null,po:null,stun:0,slow:0})}
 function spawnZB(zi){const k=MAPS[P.map].mons[zi],[a,rad]=ZBPOS[zi];const e=spawnEnemy(k,CX+Math.cos(a)*rad,CY+Math.sin(a)*rad,Math.min(MAXLV,zoneLv(P.map,zi)+6));e.mb=true;e.zi=zi;e.name=MON[k].zb;e.hp=e.maxHp=Math.round(e.maxHp*6);e.atk=Math.round(e.atk*1.15);e.def=Math.round(e.def*1.2);e.xp=Math.round(e.xp*10);e.gold=[e.gold[0]*8,e.gold[1]*8];e.r=Math.round(e.r*1.6);e.aggroR=280;e.spd*=.9;return e}
-function spawnBoss(){const e=spawnEnemy(MAPS[P.map].boss,LX,LY,bossLv(P.map));if(e&&!e.wb)e.hp=e.maxHp=Math.round(e.maxHp*1.2);e.atk=Math.round(e.atk*.85)}
+function spawnBoss(){const e=spawnEnemy(MAPS[P.map].boss,LX,LY,bossLv(P.map));if(e&&!e.wb){e.hp=e.maxHp=Math.round(e.maxHp*1.2);e.atk=Math.round(e.atk*.85)}}
 function ringSpawn(rmin,rmax){const a=rnd(0,6.283),r=rnd(rmin,rmax);const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(x<60||y<60||x>WORLD-60||y>WORLD-60)return;const z=zoneAt(x,y);if(z==='v'||z==='l')return;spawnZone(+z[1],x,y)}
 function initWorld(){E=[];DROPS=[];TX=[];PT=[];FX=[];TELE=[];PTELE=[];STQ=[];MBQ=[];PROJ=[];EPROJ=[];RAINS=[];for(let zi=0;zi<4;zi++)for(let k=0;k<3;k++)spawnStone(zi);{const now=Date.now(),bk=P.bkt||(P.bkt={}),rb=((bk['b'+P.map]||0)+BRESP*1e3-now)/1000;if(rb<=0){spawnBoss();bossT=0}else bossT=Math.min(rb,BRESP);for(let zi=0;zi<4;zi++){const rz=((bk['z'+P.map+'_'+zi]||0)+BRESP*1e3-now)/1000;if(rz<=0)spawnZB(zi);else MBQ.push({zi,t:Math.min(rz,BRESP)})}}for(let i=0;i<64;i++)ringSpawn(420,1300)}
 function manageSpawns(dt){spawnT-=dt;if(spawnT>0)return;spawnT=.4;
@@ -1924,7 +1924,7 @@ function validChar(s){if(!s||typeof s!=='object'||!CLS[s.cls]||typeof s.name!=='
  if(s.dq&&typeof s.dq==='object'){const ob=o=>{const r={};if(o&&typeof o==='object')for(const k in o)if(k.length<12)r[k]=typeof o[k]==='number'?D(o[k]):1;return r};c.dq={d:D(s.dq.d),w:D(s.dq.w),dp:ob(s.dq.dp),wp:ob(s.dq.wp),cl:ob(s.dq.cl)}}
  c.cos=Array.isArray(s.cos)?[...new Set(s.cos.filter(k=>COSB[k]))]:[];if(c.cos.includes(s.cosE))c.cosE=s.cosE;
  c.mnt=Array.isArray(s.mnt)?[...new Set(s.mnt.filter(k=>MNTB[k]))]:[];if(c.mnt.includes(s.mntE))c.mntE=s.mntE;
- c.bkt={};if(s.bkt&&typeof s.bkt==='object'){const now=Date.now();for(const k in s.bkt){const v=s.bkt[k];if(/^[bz]\d{1,2}(_\d)?$/.test(k)&&typeof v==='number'&&v>now-BRESP*1e3&&v<=now+6e4)c.bkt[k]=v}}
+ c.charm=Math.min(Math.max(0,+s.charm||0),Date.now()+1800000);c.bkt={};if(s.bkt&&typeof s.bkt==='object'){const now=Date.now();for(const k in s.bkt){const v=s.bkt[k];if(/^[bz]\d{1,2}(_\d)?$/.test(k)&&typeof v==='number'&&v>now-BRESP*1e3&&v<=now+6e4)c.bkt[k]=v}}
  c.sq=sqClean(s.sq);c.gm=!!s.gm;c.tamp=!!s.tamp;if(!c.gm&&!c.tamp){const w=cheatCheck(s,c);if(w.length){c.tamp=true;try{console.warn('Ejder kayıt kontrolü:',w.join(','))}catch(e){}}}
  c.iid=Math.max(+s.iid||1,c.iid);return c}
 /* eski (3.x) kaydı 4.0 karakterine çevir */
@@ -2385,7 +2385,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.31',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.32',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
