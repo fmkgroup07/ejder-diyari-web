@@ -327,7 +327,7 @@ body.portrait .story{grid-template-columns:minmax(0,1fr)}
 body.compact .story canvas{max-height:44vh;width:auto;justify-self:center}
 /* menu */
 .menu .mb{padding-top:14px}
-.classes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}@media (max-width:520px){.classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ccard{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(0,0,0,.3);border:2px solid #5a4a33;border-radius:12px;padding:8px 6px;text-align:center}
 .ccard.on{border-color:#ffd86b;box-shadow:0 0 12px rgba(255,216,107,.35)}
 .ccard canvas{width:100%;max-width:120px;aspect-ratio:200/220}
@@ -855,7 +855,7 @@ const EC=['#eef2f8','#eef2f8','#ffb070','#eef2f8','#ffffff','#ffd36a','#7cf0a0',
 const wEl=()=>P.eq.silah?EC[P.eq.silah.t]:'#ffffff';
 
 /* ---------- combat: player -> monster ---------- */
-function hitEnemy(e,mult,kind,src){if(e.dead)return;mult*=SKM;if(!e.clone&&!e.remote&&e.lv){const dl=e.lv-P.lv;if(dl>0)mult*=Math.max(.15,1-dl*.055);}kind=kind||mainKind();if((kind==='mag'||SKX)&&S.sdmg)mult*=1+S.sdmg/100;if(e.remote){duelHit(e,mult,kind);return}const r=Combat.hit(pAtt(),e.clone?{def:e.S.def,mdef:e.S.mdef,block:e.S.block,dodge:e.S.dodge,pvpdef:e.S.pvpdef}:{def:e.def,mdef:Math.round(e.def*.95)},mult,kind,e.clone?{pvp:true}:{vsMon:true});
+function hitEnemy(e,mult,kind,src){if(e.dead)return;mult*=SKM;if(!e.clone&&!e.remote&&e.lv){const dl=e.lv-P.lv;if(dl>0)mult*=Math.max(.15,1-dl*.055);}kind=kind||mainKind();if((kind==='mag'||SKX)&&S.sdmg)mult*=1+S.sdmg/100;if(e.remote){duelHit(e,mult,kind);return}if(P.cls==='buyucu'&&!e.clone)mult*=.8;const r=Combat.hit(pAtt(),e.clone?{def:e.S.def,mdef:e.S.mdef,block:e.S.block,dodge:e.S.dodge,pvpdef:e.S.pvpdef}:{def:e.def,mdef:Math.round(e.def*.95)},mult,kind,e.clone?{pvp:true}:{vsMon:true});
  if(r.miss){if(e.clone)addText(e.x,e.y-e.r-12,'Kaçındı','#cfe3ff',13);return}let d=r.d;if(e.clone){d=Math.max(1,Math.round(d*ARD));if(e.buf.wall>0)d=Math.round(d*.5);if(e.buf.shield>0){const ab=Math.min(e.buf.shield,d);e.buf.shield-=ab;d-=ab}if(d<=0)return}e.hp-=d;e.hurtT=.12;e.aggro=e.prov=true;if(e.sid!=null)MOBS.hit(e,d);
  if(r.crit){shake=Math.max(shake,2.5);HSTOP=Math.max(HSTOP,.045);addText(e.x,e.y-e.r-30,'KRİTİK!','#ff9a2a',13);addText(e.x+rnd(-6,6),e.y-e.r-12,fmt(d),'#ffd23f',22);FX.push({k:'ring',x:e.x,y:e.y,r0:6,r1:e.r+22,t:.25,max:.25,col:'#ffd23f'});SFX.crit()}else{addText(e.x+rnd(-6,6),e.y-e.r-12,fmt(d),kind==='mag'?'#d8c0ff':'#ffffff',15);SFX.hit()}
  const w=P.eq.silah;burst(e.x,e.y,e.stone?'#c79bff':kind==='mag'?'#b48cff':wEl(),w&&w.r>=3?7:5,w&&w.r>=4);
@@ -956,7 +956,8 @@ function enemyHits(e,mult){if(P.dead||P.inv>0||!e||(e.clone&&e.dead))return;cons
 function die(){if(ARENA){P.dead=true;atkHeld=false;P.dash=null;P.hp=0;arenaEnd(false);return}P.dead=true;atkHeld=false;P.dash=null;P.walkTo=null;const lost=P.lv<=5?0:Math.floor(P.gold*.08);P.gold-=lost;$('dtxt').textContent=lost>0?'Kaçarken '+fmt(lost)+' altın düşürdün.':'Bir dahaki sefere iksirlerini unutma!';$('death').classList.add('on');SFX.die();vib(300);NET.send('death',{});save()}
 function respawn(){P.dead=false;P.bl=null;P.po=null;P.x=SPAWN.x;P.y=SPAWN.y;P.hp=maxHp();P.mp=maxMp();P.inv=2;$('death').classList.remove('on');for(const e of E)e.aggro=false}
 function nearestEnemy(range,from){from=from||P;let best=null,bd=range;for(const e of E){if(e.dead)continue;const d=dist(e,from)-e.r;if(d<bd){bd=d;best=e}}return best}
-function autoFace(range){const e=nearestEnemy(range);if(e)P.face=Math.atan2(e.y-P.y,e.x-P.x);return e}
+function nearestMob(range){let best=null,bd=range;for(const e of E){if(e.dead||e.stone)continue;const d=dist(e,P)-e.r;if(d<bd){bd=d;best=e}}return best}
+function autoFace(range){const e=nearestMob(range)||nearestEnemy(range);if(e)P.face=Math.atan2(e.y-P.y,e.x-P.x);return e}
 
 /* ---------- player attacks & skills ---------- */
 function shootProj(a,o){const pr=Object.assign({x:P.x+Math.cos(a)*14,y:P.y-12+Math.sin(a)*14,vx:Math.cos(a)*(o.spd||600),vy:Math.sin(a)*(o.spd||600),life:o.life||.6,mult:o.mult||1,kind:o.kind||mainKind(),hit:new Set(),ang:a},o);pr.mult=(o.mult||1)*SKM;pr.sx=SKX;PROJ.push(pr)}
@@ -2411,7 +2412,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.34',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.35',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -2733,6 +2734,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){bgAt=Date.
 /* ---------- reklam + uygulama içi satın alma katmanı ----------
    Android uygulamasında @capacitor-community/admob ve cordova-plugin-purchase kuruluysa çalışır.
    Web'de ve eklenti yokken ödüllü reklam düğmeleri pasif görünür; oyun bozulmaz. */
+const SRVH='https://92-5-42-31.sslip.io';
 const MON_CFG={admobRewarded:'ca-app-pub-4335022704484463/4376209647', /* Ejder Diyarı · Odullu */
  products:[{id:'elmas_100',n:'100 Elmas',el:100},{id:'elmas_550',n:'550 Elmas',el:550},{id:'elmas_1200',n:'1200 Elmas',el:1200},{id:'vip_30',n:'VIP · 30 gün',vip:30}]};
 const ADS={inited:false,busy:false,
@@ -2744,7 +2746,10 @@ const ADS={inited:false,busy:false,
 const IAP={store:null,ok:false,
  init(){try{const CdvP=window.CdvPurchase;if(!CdvP||this.ok)return;const st=CdvP.store;this.store=st;
   st.register(MON_CFG.products.map(p=>({id:p.id,type:p.vip?CdvP.ProductType.PAID_SUBSCRIPTION:CdvP.ProductType.CONSUMABLE,platform:CdvP.Platform.GOOGLE_PLAY})));
-  st.when().approved(t=>t.verify()).verified(r=>{for(const pr of r.collection||[]){const p=MON_CFG.products.find(x=>x.id===pr.id);if(p)IAP.grant(p)}r.finish()});st.initialize([CdvP.Platform.GOOGLE_PLAY]);this.ok=true}catch(e){}},
+  st.when().approved(t=>IAP.check(t));st.initialize([CdvP.Platform.GOOGLE_PLAY]);this.ok=true}catch(e){}},
+ async check(t){const tk=t.purchaseId||(t.nativePurchase&&t.nativePurchase.purchaseToken)||'',pid=(t.products&&t.products[0]&&t.products[0].id)||'';const p=MON_CFG.products.find(x=>x.id===pid);if(!p||!tk)return;
+  try{const r=await fetch(SRVH+'/odeme/dogrula',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pid,token:tk})}).then(r=>r.json());
+   if(r.ok){IAP.grant(p);t.finish()}else if(r.why==='kullanilmis'){t.finish()}else toast('Satın alma doğrulanamadı ('+r.why+'). Ödeme alındıysa Google otomatik iade eder.',true,'#ff8a6a')}catch(e){toast('Satın alma sunucuya ulaşamadı; uygulamayı yeniden açınca tekrar denenecek.')}},
  price(id){try{const pr=this.store&&this.store.get(id);return pr&&pr.pricing?pr.pricing.price:''}catch(e){return''}},
  buy(id){if(!this.ok){toast('Satın alma sadece Google Play sürümünde çalışır');return}try{const pr=this.store.get(id);const o=pr&&pr.getOffer();if(o)o.order();}catch(e){toast('Satın alma başlatılamadı')}},
  grant(p){if(!P)return;if(p.el){P.elmas=(P.elmas|0)+p.el;toast('+'+p.el+' 💎 Elmas hesabına eklendi!',true,'#7ad8ff')}if(p.vip){P.vip=Math.max(Date.now(),P.vip||0)+p.vip*864e5;toast('VIP aktif! ('+p.vip+' gün)',true,'#ffd86b')}save();CLOUD.pushNow&&CLOUD.pushNow()}};
@@ -2759,6 +2764,10 @@ function openElmas(msg){let h='<p>Elmasın: <b style="color:#7ad8ff;font-size:18
  h+='<div class="row"><span>Elmas kostümleri<br><span class="dim">Buz Hükümdarı, Melek Kanatları, İblis Lordu</span></span><button class="btn sm" data-act="cosOpen">Kostümler</button></div>';
  openModal('💎 Elmas Dükkânı',h+'<p class="res">'+(msg||'')+'</p>','elmas')}
 function espend(id){const x=ESPEND.find(e=>e.id===id);if(!x)return;if((P.elmas|0)<x.c)return openElmas('<span class="dn">Elmasın yetmiyor.</span>');P.elmas-=x.c;x.f();SFX.coin();save();openElmas('<span class="up">'+x.n+' alındı.</span>')}
+/* --- hata bildir (beta) --- */
+function openReport(msg){openModal('🐞 Hata bildir','<p class="dim">Gördüğün hatayı ya da önerini yaz. Karakter adın, sınıfın, seviyen, haritan ve oyun sürümü otomatik eklenir.</p><textarea id="repT" maxlength="1000" rows="6" style="width:100%;box-sizing:border-box;background:#1a140e;color:#f1e6cf;border:1px solid #6a5232;border-radius:8px;padding:8px;font:14px Inter,sans-serif" placeholder="Ne oldu? Ne yapıyordun?"></textarea><div class="btns"><button class="btn gold" data-act="repsend">Gönder</button></div><p class="res">'+(msg||'')+'</p>','report')}
+async function sendReport(){const e=$('repT'),m=e?e.value.trim():'';if(m.length<3){openReport('<span class="dn">Biraz daha ayrıntı yaz.</span>');return}
+ try{const r=await fetch(SRVH+'/odeme/rapor',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({m,n:P.name,lv:P.lv,c:P.cls,map:P.map,v:VER})});const j=await r.json();if(j.ok){closeModal();toast('Teşekkürler! Bildirimin geliştiriciye ulaştı.',true,'#7cf07c')}else openReport('<span class="dn">'+(r.status===429?'Çok fazla bildirim gönderdin, biraz sonra dene.':'Gönderilemedi.')+'</span>')}catch(x){openReport('<span class="dn">İnternet bağlantısı yok, sonra tekrar dene.</span>')}}
 /* ================= v5.33: otomatik satış, otomatik av, günlük etkinlikler ================= */
 const ASELL=['Kapalı','Beyaz','Beyaz + Yeşil','Mavi\'ye kadar','Mor\'a kadar'];
 function asellLv(){return Math.max(0,Math.min(4,SET.asell|0))}
@@ -3080,7 +3089,7 @@ function warp(i){if(i<0||i>MAPS.length-1||P.lv<mapUnlock(i)||i===P.map)return;P.
 function openGameMenu(){const nat=!!(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App);
  openModal('Menü','<div class="mtog"><button class="btn sm gold" data-act="info">📖 Rehber ve Kurallar</button><button class="btn sm'+(SET.snd?' gold':'')+'" data-act="snd">Ses: '+(SET.snd?'Açık':'Kapalı')+'</button><button class="btn sm'+(SET.vib?' gold':'')+'" data-act="vib">Titreşim: '+(SET.vib?'Açık':'Kapalı')+'</button><button class="btn sm'+(!SET.envOff?' gold':'')+'" data-act="envt">Hava/Gece: '+(!SET.envOff?'Açık':'Kapalı')+'</button><button class="btn sm'+(SET.auto?' gold':'')+'" data-act="auto">Oto iksir: '+(SET.auto?'Açık':'Kapalı')+'</button><button class="btn sm'+(SET.others?' gold':'')+'" data-act="others">Oyuncular: '+(SET.others?'Görünür':'Gizli')+'</button><button class="btn sm" data-act="gfx">Grafik: '+gfxName()+'</button>'+(meStaff()?'<button class="btn sm'+(SET.ghost?'':' gold')+'" data-act="ghost">👑 '+(SET.ghost?'Görünmez':'Görünür')+'</button>':'')+'<button class="btn sm" data-act="fps">FPS: '+fpsName()+'</button><button class="btn sm'+(SET.eco?' gold':'')+'" data-act="eco">🔋 Pil tasarrufu: '+(SET.eco?'Açık':'Kapalı')+'</button></div>'+'<div class="vol"><label><span>Müzik</span><input type="range" min="0" max="100" value="'+SET.mus+'" oninput="setVol(\'mus\',this.value)"><b id="v_mus">%'+SET.mus+'</b></label><label><span>Efektler</span><input type="range" min="0" max="100" value="'+SET.sfx+'" oninput="setVol(\'sfx\',this.value)"><b id="v_sfx">%'+SET.sfx+'</b></label></div>'+
  (ARENA?'<div class="btns"><button class="btn red" data-act="arquit">Arenadan çekil (yenilgi sayılır)</button></div>':'')+
- '<div class="mgrid"><button class="btn" data-act="'+(HALL?'hexit':'hall')+'">'+(HALL?'Salondan çık':'🔥 Ana Salon')+'</button><button class="btn" data-act="chat">Sohbet</button><button class="btn" data-act="social">Takım · İttifak</button><button class="btn" data-act="arena">PvP Arena</button><button class="btn gold" data-act="events">🎪 Günlük Etkinlikler</button><button class="btn gold" data-act="elmas">💎 Elmas Dükkânı</button><button class="btn" data-act="rank">Sıralama</button><button class="btn" data-act="market">⚖ Pazar</button><button class="btn" data-act="map">Harita</button><button class="btn" data-act="skills">Beceriler</button><button class="btn" data-act="story">Hikâye</button><button class="btn" data-act="home">Köye ışınlan</button>'+(nat?'<button class="btn" data-act="exit">Kaydet ve çık</button>':'<button class="btn" data-act="full">Tam ekran</button>')+'</div>'+
+ '<div class="mgrid"><button class="btn" data-act="'+(HALL?'hexit':'hall')+'">'+(HALL?'Salondan çık':'🔥 Ana Salon')+'</button><button class="btn" data-act="chat">Sohbet</button><button class="btn" data-act="social">Takım · İttifak</button><button class="btn" data-act="arena">PvP Arena</button><button class="btn gold" data-act="events">🎪 Günlük Etkinlikler</button><button class="btn gold" data-act="elmas">💎 Elmas Dükkânı</button><button class="btn" data-act="report">🐞 Hata bildir</button><button class="btn" data-act="rank">Sıralama</button><button class="btn" data-act="market">⚖ Pazar</button><button class="btn" data-act="map">Harita</button><button class="btn" data-act="skills">Beceriler</button><button class="btn" data-act="story">Hikâye</button><button class="btn" data-act="home">Köye ışınlan</button>'+(nat?'<button class="btn" data-act="exit">Kaydet ve çık</button>':'<button class="btn" data-act="full">Tam ekran</button>')+'</div>'+
  '<div class="btns"><button class="btn gold" data-act="tomenu" style="flex:1">Kaydet ve ana menüye dön</button></div><p class="dim c">Avlanan: '+fmt(P.kills)+' · Oyun süresi: '+Math.floor(P.played/3600)+' sa '+Math.floor(P.played%3600/60)+' dk · Sürüm '+VER+'</p>','menu',true)}
 function openNPC(n){if(!n)return;sel=null;combSel=[];P.walkTo=null;if(n.id==='muhtar')openMuhtar();else if(n.id==='ozan')openOzan();else if(n.id==='depo'){depoTab='it';openDepo()}else if(n.id==='tuccar')openShop();else if(n.id==='simyaci')openAlch();else if(n.id==='portal')openPortal();else if(n.id==='petci')openPets(true);else if(n.id==='arena')openArena();else if(n.id==='hall')hallEnter();else if(n.id==='hexit')hallLeave();else if(n.id==='hchess')openChessLobby();else if(n.id==='hring')openRing();else{lastUp='';openSmith()}}
 /* story */
@@ -3127,6 +3136,7 @@ $('modal').addEventListener('click',ev=>{if(!modalDown&&Date.now()-cvDownAt<900)
  case'sread':{const[kk,ii]=k.split(':'),i=+ii;const pg=kk==='intro'?STORY.intro:kk==='end'?STORY.end:kk==='ch'?STORY.ch[i]:STORY.boss[i];closeModal();showStory(pg);break}
  case'ghost':{if(!meStaff())break;SET.ghost=!SET.ghost;saveSet();if(SET.ghost){worldLeave();if(SOC.on)RT.del('online/'+SOC.me).catch(()=>{});if(HALL)RT.del('hall/'+SOC.me).catch(()=>{});toast('Görünmez moddasın: diğer oyuncular seni göremez')}else{if(HALL){HALL.ghosted=false;HALL.needFull=true}onlT=0;toast('Görünür moddasın')}openGameMenu();break}
  case'eco':{SET.eco=!SET.eco;saveSet();resize();GFX.cool=4;GFX.acc=0;GFX.n=0;openGameMenu();break}
+ case'report':openReport();break;case'repsend':sendReport();break;
  case'elmas':openElmas();break;case'iap':IAP.buy(k);break;case'espend':espend(k);break;
  case'asell':{SET.asell=(asellLv()+1)%5;saveSet();toast('Otomatik satış: '+ASELL[asellLv()]+(asellLv()?' (taşlı ve daha iyi olabilecek boş yuva eşyaları satılmaz)':''));if(curModal==='bag')openBag();else openGameMenu();break}
  case'ahad':{ADS.show('auto',()=>{const a=ahState();a.x=Math.min(7200,a.x+1800);save();openAutoShop();toast('+30 dk otomatik av!',true,'#7cf07c')});break}
