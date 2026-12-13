@@ -2062,7 +2062,7 @@ function persist(c){const o={sz:SEASON};for(const k of PKEYS)o[k]=c[k];const ast
 function save(){if(!running||!P)return;try{slotSet(slot,JSON.stringify(persist(P)))}catch(e){}}
 function saveSet(){try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}}
 function loadSet(){try{const s=JSON.parse(localStorage.getItem(SETKEY)||'null');if(s){SET.snd=s.snd!==false;SET.vib=s.vib!==false;SET.auto=s.auto!==false;SET.rank=s.rank!==false;SET.others=s.others!==false;if(s.mus!=null)SET.mus=clamp(+s.mus|0,0,100);if(s.sfx!=null)SET.sfx=clamp(+s.sfx|0,0,100);if(['auto','high','mid','low'].includes(s.gfx))SET.gfx=s.gfx;if([0,30,60,120].includes(s.fps))SET.fps=s.fps;SET.eco=s.eco!==false;SET.ghost=!!s.ghost;SET.envOff=!!s.envOff;SET.tbOpen=!!s.tbOpen;if(Array.isArray(s.aa)&&s.aa.length===3)SET.aa=s.aa.map(v=>v?1:0)}}catch(e){}}
-const SEASON=2;
+const SEASON=3;
 function readSlot(i){try{const o=JSON.parse(localStorage.getItem(SKEY(i))||'null');return o&&o.sz===SEASON?o:null}catch(e){return null}}
 const validIt=it=>it&&typeof it==='object'&&SLOTS.includes(it.s)&&it.t>=0&&it.t<=29&&it.r>=0&&it.r<=6&&it.p>=0&&it.p<=12&&it.b&&typeof it.b==='object'&&(it.s!=='silah'||CLS[it.w]);
 function cleanIt(it){const o={id:+it.id||IID++,s:it.s,t:it.t|0,r:it.r|0,p:it.p|0,b:{}};if(Array.isArray(it.g)){const n=sockN(o);o.g=[...Array(n)].map((_,i)=>{const g=it.g[i];return typeof g==='string'&&gemOk(g)?g:null})}o.lv=clamp(Math.floor(+it.lv)||tierReq(o.t),1,MAXLV);o.t=tierForLv(o.lv);if(it.s==='silah'){o.w=it.w;if(it.wt>=1&&it.wt<=4)o.wt=it.wt|0}else if(it.v>=1&&it.v<=4)o.v=it.v|0;for(const k in it.b)if(BON[k]&&isFinite(it.b[k]))o.b[k]=+it.b[k];return o}
@@ -2558,7 +2558,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.55',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.56',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
