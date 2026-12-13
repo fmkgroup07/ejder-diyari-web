@@ -43,6 +43,7 @@ body:not(.ingame) #hud,body:not(.ingame) #tr,body:not(.ingame) .cb,body:not(.ing
 .bpt.got{opacity:.45}.bpt .ok{position:absolute;top:3px;right:5px;color:#9be36a;font-weight:900}
 .bpt .lk{position:absolute;inset:0;border-radius:12px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:18px}
 .bpt button{margin-top:2px;padding:2px 8px;font-size:11px}
+body.arena.gev #bHunt{display:flex!important}
 </style>
 </head>
 <body>
@@ -1993,7 +1994,7 @@ const SKIC={
 function layoutCtrl(){const A=84*U,S2=56*U,m=12*U;const ax=W-SAFE.r-m-A/2,ay=H-SAFE.b-m-A/2;place($('bAtk'),ax,ay,A);const R=A/2+S2/2+10*U,R2=R+S2+14*U;
  const pos=[[180,R],[225,R],[270,R],[202.5,R2],[247.5,R2]];for(let i=0;i<5;i++){const[a,r]=pos[i],ra=a*Math.PI/180;place($('bS'+i),ax+Math.cos(ra)*r,ay+Math.sin(ra)*r,S2)}{const top=ay-R-S2/2,b=$('bTalk');b.style.right=(SAFE.r+m)+'px';b.style.bottom=(H-top+10*U)+'px';b.style.top='auto';
   const tb=document.querySelector('.tb');if(tb){if(H>W){const r=tb.getBoundingClientRect(),bh=(tb.firstElementChild&&tb.firstElementChild.getBoundingClientRect().height)||40*U,lim=top-10*U-54*U;tb.style.setProperty('--tbr',Math.max(3,Math.floor((lim-r.top+5)/(bh+5))))}else tb.style.removeProperty('--tbr')}}placeRun()}
-function placeRun(){const b=$('bRun');if(!b)return;const hr=$('hud').getBoundingClientRect(),ah=$('arhud');let top=hr.bottom+10;if(ah&&ah.classList.contains('on')){const r2=ah.getBoundingClientRect();if(r2.left<hr.right&&H>W)top=Math.max(top,r2.bottom+8)}b.style.left=(hr.left||8)+'px';b.style.top=top+'px';runBtn(true);setTimeout(autoBtn,0)}
+function placeRun(){const b=$('bRun');if(!b)return;const hr=$('hud').getBoundingClientRect(),ah=$('arhud');let top=hr.bottom+10;if(ah&&ah.classList.contains('on')){const r2=ah.getBoundingClientRect();if(r2.left<hr.left+b.offsetWidth+20&&r2.top<top+b.offsetHeight&&r2.bottom>hr.bottom-4)top=Math.max(top,r2.bottom+10)}b.style.left=(hr.left||8)+'px';b.style.top=top+'px';runBtn(true);setTimeout(autoBtn,0)}
 let runShown=null;function runBtn(force){const on=!!joy.lock;if(!force&&on===runShown)return;runShown=on;$('bRun').classList.toggle('on',on);$('bRun').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+(on?'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>':'<circle cx="14" cy="4" r="2"/><path d="M7 21l3-6 3 2v5M10 15l1-5 4 2 3 1M11 10l-3 2-2 3"/>')+'</svg>'+(on?'Kilitli · Durdur':'Koşu kilidi')}
 function toggleRun(){if(joy.lock){joy.lock=null;runBtn();SFX.click();return}let dx=0,dy=0;if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.25){const m=Math.hypot(joy.x,joy.y);dx=joy.x/m;dy=joy.y/m}else if(joy.ld){dx=joy.ld.x;dy=joy.ld.y}else{dx=Math.cos(P.face||0);dy=Math.sin(P.face||0)}joy.lock={x:dx,y:dy};runBtn();SFX.click();toast('Koşu kilidi açık · joystikle yön değiştir, durdurmak için butona bas')}
 function placeArhud(){const a=$('arhud'),hr=$('hud').getBoundingClientRect(),tr=$('tr').getBoundingClientRect();if(!hr.width)return;if(H>W){a.style.top=(hr.bottom+6)+'px';a.style.left='8px';a.style.width=Math.max(220,(tr.width?tr.left:W)-16)+'px'}else{const l=hr.right+8,r=(tr.width?tr.left:W)-8;a.style.top=hr.top+'px';a.style.left=l+'px';a.style.width=Math.max(200,r-l)+'px'}}
@@ -2502,7 +2503,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.48',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.49',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -2885,13 +2886,15 @@ const AHFREE=3600; // günlük ücretsiz saniye (VIP: 2 kat)
 function ahState(){const d=dayNo();if(!P.ah||P.ah.d<d)P.ah={d,u:0,x:0};return P.ah}
 function ahLeft(){const a=ahState();return Math.max(0,AHFREE*(isVip()?2:1)+a.x-a.u)}
 function autoToggle(force){if(AUTO.on&&force!==true){AUTO.on=false;AUTO.tgt=null;toast('Otomatik av kapandı');autoBtn();return}
- if(ARENA||HALL||DMAP||GEV){toast('Burada otomatik av kullanılamaz');return}
+ if(ARENA||HALL||DMAP){toast('Burada otomatik av kullanılamaz');return}
+ if(GEV){AUTO.on=true;AUTO.tgt=null;toast('Otomatik av açık · etkinlikte süre harcamaz',false,'#7cf07c');autoBtn();return}
  if(ahLeft()<=0){openAutoShop();return}AUTO.on=true;AUTO.tgt=null;AUTO.home={x:P.x,y:P.y};toast('Otomatik av açık · '+Math.ceil(ahLeft()/60)+' dk',false,'#7cf07c');autoBtn()}
 function autoOk(e){return e&&!e.dead&&!e.boss&&!e.wb&&!e.mb&&!e.remote&&!e.clone&&!e.stone&&(e.lv||1)<=P.lv+3&&(e.lv||1)>=Math.min(P.lv-8,zoneLv(P.map,autoZone()))&&zoneAt(e.x,e.y)!=='v'}
 /* oyuncunun seviyesine uygun bölge: seviyesi yeten en yüksek bölge */
 function autoZone(){let zi=0;for(let i=0;i<4;i++)if(zoneLv(P.map,i)<=P.lv+2)zi=i;return zi}
 const ZRAD=[[VR+120,1000],[1000,1450],[1450,1850],[1850,2150]];
 function autoStep(dt){if(!AUTO.on)return null;
+ if(GEV&&!P.dead){if(P.hp<maxHp()*.25&&P.potH<=0)return null;let t=AUTO.tgt;if(!t||t.dead||!t.ev){t=null;let bd=1e9;for(const e of E){if(e.dead||!e.ev)continue;const d=dist(e,P);if(d<bd){bd=d;t=e}}AUTO.tgt=t}if(!t)return null;const rng=P.cls==='savasci'||P.cls==='ninja'?(t.r||12)+P.r+26:250,d=dist(t,P);if(d>rng){const l=d||1;return{x:(t.x-P.x)/l,y:(t.y-P.y)/l}}P.face=Math.atan2(t.y-P.y,t.x-P.x);basicAttack();for(let i=0;i<3;i++){const sk=SKILLS[P.cls][i];if(!sk||sk.off||P.lv<sk.lv||P.cds[i]>0)continue;if(P.mp<skCost(sk)+maxMp()*.12)continue;useSkill(i,true);break}return null}
  if(ARENA||HALL||DMAP||GEV||P.dead){AUTO.on=false;autoBtn();return null}
  const a=ahState();a.u+=dt;if(ahLeft()<=0){AUTO.on=false;autoBtn();toast('Bugünkü otomatik av süren bitti');openAutoShop();return null}
  if(P.hp<maxHp()*.25&&P.potH<=0){AUTO.on=false;autoBtn();toast('Can düşük ve iksir yok: otomatik av durdu',true,'#ff8a6a');return null}
@@ -2975,26 +2978,26 @@ function openEvents(msg,tab){if(tab)EVTAB=tab;const T=[['kamp','🎁 Kampanyalar
   if(!IAP.ok)h+='<p class="dim">Satın almalar Google Play uygulamasında açılır.</p>';h+='<button class="btn sm" data-act="elmas">💎 Elmas Dükkânı (harca)</button>'}
  openModal('🎁 Etkinlikler',h+'<p class="res">'+(msg||'')+'</p>','events');if(EVTAB==='bp')setTimeout(()=>{for(const c of document.querySelectorAll('.bpprev')){const k=c.dataset.k;try{if(k==='m'){const mm=MNTB.bpmnt,x=c.getContext('2d'),o=ctx;ctx=x;x.setTransform(2.2,0,0,2.2,0,0);sideSprite({k:mm.k,a:mm.a,col:MON[mm.k].c,c2:MON[mm.k].c2,r:11,fa:0,walk:0,hurtT:0,x:0},32,30,11,0);ctx=o}else drawPreview(c,Object.assign({},P,k==='c'?{cosE:'bpcos',wngE:null,mntE:null}:{cosE:null,wngE:'bpk',mntE:null}),2.6,false)}catch(e){}}const t=$('bptrack'),cur=t&&t.querySelector('.bpcol.cur');if(t&&cur)t.scrollLeft=Math.max(0,cur.offsetLeft-t.clientWidth/2+46)},30)}
 function evStart(k){if(GEV||ARENA||HALL||DMAP||!running)return;if(evLeft(k)<=0){openEvents('<span class="dn">Bugünkü hakkın bitti.</span>');return}
- const v=evState();v[k]=(v[k]|0)+1;save();closeModal();AUTO.on=false;autoBtn();worldLeave();
+ const v=evState();v[k]=(v[k]|0)+1;save();closeModal();AUTO.tgt=null;autoBtn();worldLeave();document.body.classList.add('gev');
  GEV={k,t:EVTIME,gold:0,xp:0,kills:0,st:{E,DROPS,STQ,MBQ,bossT,x:P.x,y:P.y}};E=[];DROPS=[];PROJ=[];EPROJ=[];TELE=[];PTELE=[];RAINS=[];
  P.x=AR_X;P.y=AR_Y;PETPOS={x:P.x,y:P.y};P.walkTo=null;for(let i=0;i<14;i++)evSpawn();
  $('arhud').classList.add('on');document.body.classList.add('arena');placeArhud();placeRun();toast(EVD[k].ic+' '+EVD[k].n+' başladı!',true,EVD[k].col);SFX.lvl&&SFX.lvl()}
 function evSpawn(){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*(AR_R-50),M=MAPS[P.map],key=M.mons[0],e=spawnEnemy(key,AR_X+Math.cos(a)*r,AR_Y+Math.sin(a)*r,P.lv);
  const D=EVD[GEV.k],base=monStats(key,P.lv);e.ev=GEV.k;e.hp=e.maxHp=Math.max(10,Math.round(base.hp*.45));e.atk=0;e.col=D.col;e.c2=D.c2;e.name=(GEV.k==='gold'?'Altın ':'Ruh ')+MON[key].n;e.aggroR=0;
- const g=Math.round((base.gold[0]+base.gold[1])/2);e.evg=GEV.k==='gold'?Math.max(20,g*9):Math.round(g*.5);e.evx=GEV.k==='xp'?Math.round(base.xp*3.2*(1+S.xp/100)):Math.round(base.xp*.3);return e}
-function evKill(e){burst(e.x,e.y,EVD[e.ev].col,16,true);SFX.coin();const g=e.evg|0,x=e.evx|0;P.gold+=g;GEV.gold+=g;GEV.kills++;if(x){gainXp(x);GEV.xp+=x}
+ const g=Math.round((base.gold[0]+base.gold[1])/2);e.evg=GEV.k==='gold'?Math.max(20,g*9):0;e.evx=GEV.k==='xp'?Math.round(base.xp*3.2*(1+S.xp/100)):0;return e}
+function evKill(e){burst(e.x,e.y,EVD[e.ev].col,16,true);SFX.coin();const g=e.evg|0,x=e.evx|0;if(g){P.gold+=g;GEV.gold+=g}GEV.kills++;if(x){gainXp(x);GEV.xp+=x}
  addText(e.x,e.y-30,GEV.k==='gold'?'+'+fmt(g)+' altın':'+'+fmt(x)+' XP',EVD[e.ev].col,15);setTimeout(()=>{if(GEV&&E.filter(z=>!z.dead).length<16)evSpawn()},400)}
 function evMob(e,dt){e.wT-=dt;if(e.wT<=0){e.wT=rnd(1,2.5);const a=Math.random()*6.28,r=Math.sqrt(Math.random())*(AR_R-50);e.wx=AR_X+Math.cos(a)*r;e.wy=AR_Y+Math.sin(a)*r}
  const dx=e.wx-e.x,dy=e.wy-e.y,d=Math.hypot(dx,dy);if(d>4){const sp=e.spd*.6*dt;e.x+=dx/d*Math.min(d,sp);e.y+=dy/d*Math.min(d,sp);e.walk+=dt;e.fa=Math.atan2(dy,dx)}
  if(dist(e,P)<120){const fx=e.x-P.x,fy=e.y-P.y,fl=Math.hypot(fx,fy)||1;e.x+=fx/fl*e.spd*.35*dt;e.y+=fy/fl*e.spd*.35*dt}
  const ad=Math.hypot(e.x-AR_X,e.y-AR_Y);if(ad>AR_R-24){e.x=AR_X+(e.x-AR_X)/ad*(AR_R-24);e.y=AR_Y+(e.y-AR_Y)/ad*(AR_R-24)}}
-function gevTick(dt){const G2=GEV;G2.t-=dt;const ad=Math.hypot(P.x-AR_X,P.y-AR_Y);if(ad>AR_R-20){P.x=AR_X+(P.x-AR_X)/ad*(AR_R-20);P.y=AR_Y+(P.y-AR_Y)/ad*(AR_R-20)}
+function gevTick(dt){const G2=GEV;G2.t-=dt;G2.pr=(G2.pr||0)-dt;if(G2.pr<=0){G2.pr=.5;placeRun()}const ad=Math.hypot(P.x-AR_X,P.y-AR_Y);if(ad>AR_R-20){P.x=AR_X+(P.x-AR_X)/ad*(AR_R-20);P.y=AR_Y+(P.y-AR_Y)/ad*(AR_R-20)}
  E=E.filter(e=>!e.dead);
  $('arhud').innerHTML='<span>'+EVD[G2.k].ic+' '+EVD[G2.k].n+'</span><b>'+Math.max(0,Math.ceil(G2.t))+'</b><span style="max-width:none">'+(G2.k==='gold'?'+'+fmt(G2.gold)+' altın':'+'+fmt(G2.xp)+' XP')+' · '+G2.kills+' av</span>';
  if(G2.t<=0)evEnd()}
-function evAbort(){const G2=GEV;if(!G2)return;GEV=null;const st=G2.st;E=st.E;DROPS=st.DROPS;STQ=st.STQ;MBQ=st.MBQ;bossT=st.bossT;P.x=st.x;P.y=st.y;PROJ=[];EPROJ=[];$('arhud').classList.remove('on');document.body.classList.remove('arena')}
+function evAbort(){const G2=GEV;if(!G2)return;GEV=null;const st=G2.st;E=st.E;DROPS=st.DROPS;STQ=st.STQ;MBQ=st.MBQ;bossT=st.bossT;P.x=st.x;P.y=st.y;PROJ=[];EPROJ=[];$('arhud').classList.remove('on');document.body.classList.remove('arena','gev')}
 function evEnd(){const G2=GEV;if(!G2)return;GEV=null;const st=G2.st;E=st.E;DROPS=st.DROPS;STQ=st.STQ;MBQ=st.MBQ;bossT=st.bossT;P.x=st.x;P.y=st.y;PETPOS={x:P.x,y:P.y};PROJ=[];EPROJ=[];
- $('arhud').classList.remove('on');document.body.classList.remove('arena');placeRun();dqAdd('event');save();
+ $('arhud').classList.remove('on');document.body.classList.remove('arena','gev');AUTO.tgt=null;placeRun();dqAdd('event');save();
  openModal(EVD[G2.k].ic+' '+EVD[G2.k].n+' bitti','<p style="font-size:16px">'+G2.kills+' yaratık avladın.</p><p style="font-size:20px"><b style="color:'+EVD[G2.k].col+'">'+(G2.k==='gold'?'+'+fmt(G2.gold)+' altın':'+'+fmt(G2.xp)+' tecrübe')+'</b></p><p class="dim">Bugün kalan hak: '+evLeft(G2.k)+'</p><div class="btns"><button class="btn gold" data-act="evback">Tamam</button></div>','evres')}
 /* ---------- oyun rehberi ve kurallar (v5.15) ---------- */
 const INFOV=2;
