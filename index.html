@@ -897,7 +897,7 @@ function sqDrop(){P.sq.cur=null;save();openOzan()}
 /* ---------- runtime world state ---------- */
 let E=[],DROPS=[],TX=[],PT=[],FX=[],TELE=[],PTELE=[],STQ=[],MBQ=[],PROJ=[],EPROJ=[],RAINS=[];
 const BRESP=60;let bossT=0,curZone='',paused=true,running=false,shake=0,atkHeld=false,nearNPC=null,saveT=5,hudT=0,miniT=0,spawnT=0,time=0,fullMsgT=0,hitSnd=0,slot=0,curModal='',CAM={x:0,y:0},demoA=0;
-const SET={snd:true,vib:true,auto:true,rank:true,others:true,mus:55,sfx:80,gfx:'auto',fps:60,eco:true};
+const SET={snd:true,vib:true,auto:true,rank:true,others:true,mus:55,sfx:80,gfx:'auto',fps:60,eco:false};
 const joy={id:null,ox:0,oy:0,x:0,y:0,px:0,py:0,lock:null,inL:false,ld:null};
 const keys={};
 const NPCS=[{id:'muhtar',name:'Köy Muhtarı',x:3000,y:2905,col:'#c9a227'},{id:'tuccar',name:'Tüccar',x:2885,y:3010,col:'#3d8b4f'},{id:'demirci',name:'Demirci',x:3115,y:3010,col:'#6b6f78'},{id:'simyaci',name:'Simyacı',x:2925,y:3160,col:'#6a3a9a'},{id:'petci',name:'Pet Bakıcısı',x:3075,y:3160,col:'#c06a2a'},{id:'portal',name:'Işınlanma Kapısı',x:3275,y:3000,col:'#9a6aff'},{id:'arena',name:'Arena Ustası',x:2725,y:3000,col:'#a02a2a'},{id:'hall',name:'Ana Salon',x:3000,y:3245,col:'#b0602a'},{id:'ozan',name:'Gezgin Ozan',x:3150,y:2925,col:'#2a7a9a'},{id:'depo',name:'Depocu',x:2850,y:2925,col:'#7a5a2a'}];
@@ -2155,7 +2155,7 @@ const SKEY=i=>'ejder_v4_slot_'+i,SETKEY='ejder_v4_set';
 function persist(c){const o={sz:SEASON};for(const k of PKEYS)o[k]=c[k];const ast=c===P?(typeof ISV!=='undefined'&&ISV?ISV.st:typeof GEV!=='undefined'&&GEV?GEV.st:typeof DMAP!=='undefined'&&DMAP&&DUEL&&DUEL.st?DUEL.st:typeof ARENA!=='undefined'&&ARENA?ARENA.st:typeof HALL!=='undefined'&&HALL?HALL.st:null):null;o.x=Math.round((ast?ast.x:c.x)||SPAWN.x);o.y=Math.round((ast?ast.y:c.y)||SPAWN.y);o.iid=IID;o.ts=Date.now();return o}
 function save(){if(!running||!P)return;try{slotSet(slot,JSON.stringify(persist(P)))}catch(e){}}
 function saveSet(){try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}}
-function loadSet(){try{const s=JSON.parse(localStorage.getItem(SETKEY)||'null');if(s){SET.snd=s.snd!==false;SET.vib=s.vib!==false;SET.auto=s.auto!==false;SET.rank=s.rank!==false;SET.others=s.others!==false;if(s.mus!=null)SET.mus=clamp(+s.mus|0,0,100);if(s.sfx!=null)SET.sfx=clamp(+s.sfx|0,0,100);if(['auto','high','mid','low'].includes(s.gfx))SET.gfx=s.gfx;if([0,30,60,120].includes(s.fps))SET.fps=s.fps;SET.eco=s.eco!==false;SET.ghost=!!s.ghost;SET.envOff=!!s.envOff;SET.tbOpen=!!s.tbOpen;if(Array.isArray(s.aa)&&s.aa.length===3)SET.aa=s.aa.map(v=>v?1:0)}}catch(e){}}
+function loadSet(){try{const s=JSON.parse(localStorage.getItem(SETKEY)||'null');if(s){SET.snd=s.snd!==false;SET.vib=s.vib!==false;SET.auto=s.auto!==false;SET.rank=s.rank!==false;SET.others=s.others!==false;if(s.mus!=null)SET.mus=clamp(+s.mus|0,0,100);if(s.sfx!=null)SET.sfx=clamp(+s.sfx|0,0,100);if(['auto','high','mid','low'].includes(s.gfx))SET.gfx=s.gfx;if([0,30,60,120].includes(s.fps))SET.fps=s.fps;SET.eco=s.eco===true;SET.ghost=!!s.ghost;SET.envOff=!!s.envOff;SET.tbOpen=!!s.tbOpen;if(Array.isArray(s.aa)&&s.aa.length===3)SET.aa=s.aa.map(v=>v?1:0)}}catch(e){}}
 const SEASON=3;
 function readSlot(i){try{const o=JSON.parse(localStorage.getItem(SKEY(i))||'null');return o&&o.sz===SEASON?o:null}catch(e){return null}}
 const validIt=it=>it&&typeof it==='object'&&SLOTS.includes(it.s)&&it.t>=0&&it.t<=29&&it.r>=0&&it.r<=6&&it.p>=0&&it.p<=12&&it.b&&typeof it.b==='object'&&(it.s!=='silah'||CLS[it.w]);
@@ -2662,7 +2662,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.71',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.72',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updRestart(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
