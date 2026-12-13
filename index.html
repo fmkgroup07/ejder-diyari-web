@@ -465,7 +465,7 @@ body.compact .ccard canvas{max-width:80px}
 .wevc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}.wevc div{border-radius:8px;padding:5px 2px;text-align:center;font-size:9.5px;background:#0005;border:1px solid #ffffff18;line-height:1.25}.wevc div.on{border:2px solid #ffd700;background:#ffd70022;box-shadow:0 0 8px #ffd70055}.wevc div b{display:block;font-size:10.5px;color:#ffd700}
 .refcode{font:900 30px Cinzel,Georgia,serif;letter-spacing:6px;color:#ffd700;text-align:center;padding:10px;border:2px dashed #ffd70088;border-radius:14px;background:#0006;margin:6px 0;user-select:all}
 .sttabs{display:flex;gap:6px;margin-bottom:8px}.sttabs .btn{flex:1}
-.ozg h4{margin:10px 0 5px;font:900 12.5px Cinzel,Georgia,serif;color:#ffd86b;letter-spacing:1px}.ozr{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:10px;background:#0004;border:1px solid #ffffff14;margin-bottom:5px}.ozr .oi{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:radial-gradient(circle at 35% 30%,#5a4220,#1e1408);border:1.5px solid #e3b55a88;flex:0 0 auto}.ozr .ot{flex:1;min-width:0}.ozr .ot b{font-size:13px}.ozr .ot span{display:block;font-size:10.5px;color:#bba}.ozr .ov{font:900 15px Inter,sans-serif;color:#ffd86b;white-space:nowrap}
+.ozl{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ozl div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border-radius:9px;background:#0004;border:1px solid #ffffff14;font-size:13px}.ozl b{color:#ffd86b;font-size:14px;white-space:nowrap}.ozg h4{margin:10px 0 5px;font:900 12.5px Cinzel,Georgia,serif;color:#ffd86b;letter-spacing:1px}.ozr{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:10px;background:#0004;border:1px solid #ffffff14;margin-bottom:5px}.ozr .oi{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:radial-gradient(circle at 35% 30%,#5a4220,#1e1408);border:1.5px solid #e3b55a88;flex:0 0 auto}.ozr .ot{flex:1;min-width:0}.ozr .ot b{font-size:13px}.ozr .ot span{display:block;font-size:10.5px;color:#bba}.ozr .ov{font:900 15px Inter,sans-serif;color:#ffd86b;white-space:nowrap}
 .qtabs{display:flex;gap:6px;margin-bottom:8px}.qtabs .btn{flex:1;white-space:nowrap}.qdone{color:#7cf07c;font-weight:900;font-size:18px}
 .wbab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab,0px));z-index:58;display:none}.wbab.on{display:block}
 .setg h4{margin:10px 0 6px;font:900 12.5px Cinzel,Georgia,serif;color:#ffd86b;letter-spacing:1px}
@@ -2708,7 +2708,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.75',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.76',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updRestart(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -3831,11 +3831,12 @@ function sortBag(){P.bag.sort((a,b)=>SLOTS.indexOf(a.s)-SLOTS.indexOf(b.s)||b.r-
 /* status */
 const resetCost=()=>200*P.lv;
 let STTAB='st';
-function ozHtml(){const G=[['⚔️ Saldırı',[['🗡️','Saldırı',fmt(S.atk),'Fiziksel vuruşlarının gücü'],['🔮','Büyü Gücü',fmt(S.matk),'Büyü ve beceri hasarının temeli'],['✨','Büyü/beceri hasarı','+%'+(+S.sdmg.toFixed(1)),'Becerilerine eklenen hasar'],['🎯','Kritik','%'+S.crit,'Kritik vuruş şansı'],['💥','Kritik hasarı','+%'+S.critd,'Kritik vuruşun ek hasarı'],['⚡','Saldırı hızı','+%'+S.aspd,'Normal saldırı hızı'],['🌀','Büyü hızı','+%'+S.cspd,'Beceri bekleme süresi azalır'],['🪓','Zırh delme','%'+S.pen,'Düşman savunmasını yok sayar']]],
- ['🛡️ Savunma',[['🛡️','Savunma',fmt(S.def),'Fiziksel hasarı azaltır'],['🔰','Büyü sav.',fmt(S.mdef),'Büyü hasarını azaltır'],['🧱','Blok','%'+S.block,'Darbeyi engelleme şansı'],['💨','Kaçınma','%'+S.dodge,'Saldırıdan kaçma şansı'],['🌿','Direnç','%'+S.res,'Kanama ve zehre direnç']]],
- ['🩸 Etkiler',[['❤️','Can çalma','%'+S.ls,'Verdiğin hasarın bir kısmı cana döner'],['🩸','Kanama','%'+S.bleed,'Vuruşta kanatma şansı'],['☠️','Zehir','%'+S.poison,'Vuruşta zehirleme şansı']]],
- ['🌟 Diğer',[['👟','Hareket','+%'+S.mspd,'Yürüme hızı'],['📈','TP','+%'+S.xp,'Tecrübe kazancı'],['🪙','Altın','+%'+S.gold,'Altın kazancı'],['⚔️','PvP güç','+%'+S.pvp,'Oyunculara karşı hasar'],['🛡️','PvP sav.','%'+S.pvpdef,'Oyunculardan gelen hasar azalır']]]];
- return'<div class="ozg">'+G.map(([t,L])=>'<h4>'+t+'</h4>'+L.map(([i,n,v,d])=>'<div class="ozr"><span class="oi">'+i+'</span><span class="ot"><b>'+n+'</b><span>'+d+'</span></span><span class="ov">'+v+'</span></div>').join('')).join('')+'</div>'}
+function ozHtml(){const G=[['❤️ Temel',[['HP',fmt(S.hp)],['SP',fmt(S.sp)],['Saldırı',fmt(S.atk)],['Büyü Gücü',fmt(S.matk)],['Savunma',fmt(S.def)],['Büyü savunması',fmt(S.mdef)]]],
+ ['⚔️ Saldırı',[['Kritik oranı','%'+S.crit],['Kritik hasarı','+%'+S.critd],['Saldırı hızı','+%'+S.aspd],['Büyü hızı','+%'+S.cspd],['Beceri hasarı','+%'+(+S.sdmg.toFixed(1))],['Zırh delme','%'+S.pen],['Canavara hasar','+%'+(S.mdmg||0)]]],
+ ['🛡️ Savunma',[['Blok','%'+S.block],['Kaçınma','%'+S.dodge],['Direnç','%'+S.res],['Can çalma','%'+S.ls]]],
+ ['🩸 Etkiler',[['Kanama','%'+S.bleed],['Zehir','%'+S.poison]]],
+ ['🌟 Diğer',[['Hareket hızı','+%'+S.mspd],['Tecrübe','+%'+S.xp],['Altın','+%'+S.gold],['PvP gücü','+%'+S.pvp],['PvP savunması','%'+S.pvpdef]]]];
+ return'<div class="ozg">'+G.map(([t,L])=>'<h4>'+t+'</h4><div class="ozl">'+L.map(([n,v])=>'<div><span>'+n+'</span><b>'+v+'</b></div>').join('')+'</div>').join('')+'</div>'}
 function openStat(){const sp=P.st,C=CLS[P.cls],L=P.lv;const rows=[
  ['hp','HP',S.hp,'temel '+fmt(C.hp[0]+C.hp[1]*L)+' · puan +'+sp.hp*15,'+15 / puan'],
  ['sp','SP',S.sp,'temel '+fmt(C.sp[0]+C.sp[1]*L)+' · puan +'+sp.sp*10,'+10 / puan'],
