@@ -2457,7 +2457,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.45',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.46',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -2784,7 +2784,9 @@ const MON_CFG={admobRewarded:'ca-app-pub-4335022704484463/4376209647', /* Ejder 
  products:[{id:'elmas_100',n:'100 Elmas',el:100},{id:'elmas_550',n:'550 Elmas',el:550},{id:'elmas_1200',n:'1200 Elmas',el:1200},{id:'vip_30',n:'VIP · 30 gün',vip:30},{id:'baslangic_paketi',n:'Kahraman Başlangıç Paketi',spk:1,once:1}]};
 const ADS={inited:false,busy:false,
  plug(){try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob}catch(e){return null}},
- async init(){if(this.inited)return;const A=this.plug();if(!A)return;this.inited=true;try{await A.initialize({initializeForTesting:/ca-app-pub-3940256099942544/.test(MON_CFG.admobRewarded)})}catch(e){}},
+ async init(){if(this.inited)return;const A=this.plug();if(!A)return;this.inited=true;try{await A.initialize({initializeForTesting:/ca-app-pub-3940256099942544/.test(MON_CFG.admobRewarded)})}catch(e){}
+  /* GDPR/UMP onayı: AdMob'daki 'Gizlilik ve mesajlaşma' mesajı varsa ve gerekliyse göster */
+  try{if(A.requestConsentInfo){const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&String(ci.status).toUpperCase()==='REQUIRED'&&A.showConsentForm)await A.showConsentForm()}}catch(e){}},
  ready(){return !!this.plug()},
  async show(kind,cb){const A=this.plug();if(!A){toast('Reklamlar sadece Android uygulamasında çalışır');return}if(this.busy)return;this.busy=true;
   try{await this.init();let own=false;try{own=typeof isOwner==='function'&&isOwner()}catch(x){}await A.prepareRewardVideoAd({adId:MON_CFG.admobRewarded,isTesting:own});const r=await A.showRewardVideoAd();if(r&&(r.amount!=null||r.type!=null||r===true))cb();else cb()}catch(e){toast('Reklam şu an yüklenemedi, biraz sonra tekrar dene')}finally{this.busy=false}}};
