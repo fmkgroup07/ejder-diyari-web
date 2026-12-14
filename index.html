@@ -2570,8 +2570,8 @@ const SOC={on:false,me:'',inbH:null,seen:{},invites:[],partyId:'',party:null,par
  /* takım ve ittifak nadiren değişir: canlı akış yerine 12 sn'de bir kontrol (bağlantı sayısını düşük tutar) */
  joinParty(pid){this.partyId=pid;this.pollParty()},
  pollParty(){const pid=this.partyId;if(!pid||!this.on)return;RT.get('party/'+pid).then(d=>{if(this.partyId!==pid)return;if(!d||!d.m||!d.m[this.me])this.partyGone(pid);else{this.party=d;socRedraw()}}).catch(e=>{if(e.message==='PERMISSION_DENIED')this.partyGone(pid)})},
- pollGuild(){const gid=this.guildId;if(!gid||!this.on)return;RT.get('guild/'+gid).then(d=>{if(this.guildId!==gid)return;if(!d||!d.m||!d.m[this.me])this.guildGone(gid);else{const nt=!this.guild||this.guild.t!==d.t;this.guild=d;if(nt){if(HALL)HALL.needFull=true;if(WP)WP.needFull=true}socRedraw()}}).catch(e=>{if(e.message==='PERMISSION_DENIED')this.guildGone(gid)})},
- poll(){this.pollParty();this.pollGuild();FR.load()},
+ pollGuild(){const gid=this.guildId;if(!gid||!this.on)return;RT.get('guild/'+gid).then(d=>{if(this.guildId!==gid)return;if(!d||!d.m||!d.m[this.me])this.guildGone(gid);else{const nt=!this.guild||this.guild.t!==d.t;this.guild=d;if(nt){if(HALL)HALL.needFull=true;if(WP)WP.needFull=true}socRedraw()}}).catch(()=>{})},
+ poll(){this.pollParty();this.pollGuild();FR.load();if(!this.guildId||!this.partyId)RT.get('user/'+this.me).then(u=>{if(!u||!this.on)return;if(u.g&&!this.guildId)this.joinGuild(u.g);if(u.p&&!this.partyId)this.joinParty(u.p)}).catch(()=>{})},
  partyGone(pid){if(this.partyId!==pid)return;this.partyId='';this.party=null;RT.patch('user/'+this.me,{p:null}).catch(()=>{});toast('Takım dağıldı ya da takımdan çıktın');if(this.ch.startsWith('p_'))this.setCh('w');socRedraw()},
  async inviteParty(uid,n){if(!this.on)return;try{let pid=this.partyId;
    if(!pid){pid=rid();await RT.put('party/'+pid,{l:this.me,m:{[this.me]:this.memb()},ts:RT.TS});await RT.patch('user/'+this.me,{p:pid});this.joinParty(pid)}
@@ -2775,7 +2775,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.94',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.95',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
