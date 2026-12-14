@@ -1643,6 +1643,7 @@ function enemyBody(e,x,y,r,bob){
  case'scorp':ctx.fillStyle=col;for(let i=0;i<3;i++)ell(-i*r*.45,0,r*.55,r*.6-i*2);ctx.strokeStyle=col;ctx.lineWidth=2.4;for(const s of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-i*r*.4,s*r*.4);ctx.lineTo(-i*r*.4-3,s*r*1.05);ctx.stroke()}
   ctx.fillStyle=c2;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(r*.4,s*r*.3);ctx.lineTo(r*1.1,s*r*.7);ctx.lineTo(r*1.5,s*r*.35);ctx.lineTo(r*1.2,s*r*.45);ctx.fill()}
   ctx.strokeStyle=c2;ctx.lineWidth=r*.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-r,0);ctx.quadraticCurveTo(-r*2,0,-r*1.2,Math.sin(time*5)*3);ctx.stroke();ctx.fillStyle='#2a0a08';circ(-r*1.1,Math.sin(time*5)*3,3);ctx.fillStyle='#111';circ(r*.4,-r*.15,1.5);circ(r*.4,r*.15,1.5);break;
+ case'worm':{ctx.fillStyle=c2;for(let i=5;i>=0;i--){ctx.fillStyle=i%2?c2:col;circ(-i*r*.38,Math.sin(time*4-i*.7+x)*r*.18,r*(.72-i*.04))}ctx.fillStyle=col;circ(r*.25,0,r*.8);ctx.fillStyle='#3a0d0d';circ(r*.6,0,r*.42);ctx.fillStyle='#f4ead0';for(let k=0;k<6;k++){const a=k/6*6.28;circ(r*.6+Math.cos(a)*r*.36,Math.sin(a)*r*.36,1.3)}break}
  case'snake':ctx.fillStyle=col;for(let i=6;i>=1;i--)circ(-i*r*.42,Math.sin(time*8-i*.9+x)*r*.35,r*(.62-i*.05));ctx.fillStyle=c2;for(let i=5;i>=1;i-=2)circ(-i*r*.42,Math.sin(time*8-i*.9+x)*r*.35,r*.2);ctx.fillStyle=col;ell(r*.2,0,r*.75,r*.55);ctx.strokeStyle='#e01a1a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(r*.9,0);ctx.lineTo(r*1.4,Math.sin(time*20)*2);ctx.stroke();ctx.fillStyle='#ffd23f';circ(r*.55,-r*.2,1.8);circ(r*.55,r*.2,1.8);break;
  case'golem':ctx.fillStyle=c2;circ(r*.2,-r*.95,r*.45);circ(r*.2,r*.95,r*.45);ctx.fillStyle=col;rr(-r*.85,-r*.8,r*1.7,r*1.6,r*.4);ctx.fillStyle=c2;rr(-r*.5,-r*.5,r*.6,r*.4,3);rr(-r*.3,r*.15,r*.5,r*.35,3);
   if(e.k==='treant'){ctx.strokeStyle='#3a6a2a';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-r*.6,(i-1)*r*.5);ctx.lineTo(-r*1.2,(i-1)*r*.7);ctx.stroke()}}
@@ -1658,8 +1659,8 @@ function enemyBody(e,x,y,r,bob){
 
 /* ---------- yandan görünüş canavar çizimleri (v4.9) ---------- */
 const SVKIND={salam:'lizard',spawn:'dragon',wyvern:'dragon',frog:'frog',bat:'bat',owl:'owl',griffin:'griffin',eagle:'bird',harpy:'bird',treant:'treant',fireel:'flame',storm:'storm',hyena:'beast'};
-const SVTOP={beast:2.9,boar:2.4,scorp:2.3,snake:1.8,lizard:1.3,spider:1.9,blob:1.8,frog:1.6,bird:3.4,bat:3.4,owl:3.3,griffin:3.4,dragon:3.9,golem:3.3,yeti:3.2,treant:3.6,ghost:3.3,flame:3.4,storm:3.4};
-const SVSC={beast:1.12,boar:1.05,scorp:1.3,snake:1.35,lizard:1.3,spider:1.3,blob:1.15,frog:1.3,bird:1.35,bat:1.35,owl:1.35,griffin:1.1,ghost:1.2,flame:1.1,storm:1.25};
+const SVTOP={worm:2.4,beast:2.9,boar:2.4,scorp:2.3,snake:1.8,lizard:1.3,spider:1.9,blob:1.8,frog:1.6,bird:3.4,bat:3.4,owl:3.3,griffin:3.4,dragon:3.9,golem:3.3,yeti:3.2,treant:3.6,ghost:3.3,flame:3.4,storm:3.4};
+const SVSC={worm:1.25,beast:1.12,boar:1.05,scorp:1.3,snake:1.35,lizard:1.3,spider:1.3,blob:1.15,frog:1.3,bird:1.35,bat:1.35,owl:1.35,griffin:1.1,ghost:1.2,flame:1.1,storm:1.25};
 function svKind(e){const b=MON[e.k]&&MON[e.k].bk||e.k;return SVKIND[b]||e.a}
 function monTop(e){if(e.stone||MONH[e.k])return e.r;const kd=svKind(e);return Math.max(e.r,(SVTOP[kd]||2.4)*(SVSC[kd]||1)*e.r-.8*e.r)}
 const svU=(r,kd)=>r/15*(SVSC[kd]||1);
@@ -1780,6 +1781,22 @@ function svSnake(e,ph,col,c2){const dark=shade(col,-.45),belly=shade(col,.4),pts
  ctx.fillStyle=svGrad(-25,-17,shade(col,.1),col);ctx.beginPath();ctx.moveTo(8,-22+hr);ctx.quadraticCurveTo(13,-25+hr,17,-22+hr);ctx.quadraticCurveTo(18.5,-20.5+hr,16,-19.5+hr);ctx.quadraticCurveTo(12,-18.5+hr,9,-19+hr);ctx.closePath();ctx.fill();
  svEye(12.6,-22+hr,.85,'#ffd23f',false);
  const tg=(Math.sin(ph*3)>0)?1:0;if(tg){ctx.strokeStyle='#d01a2a';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(17.5,-20.5+hr);ctx.lineTo(20,-20.5+hr);ctx.lineTo(21,-21.5+hr);ctx.moveTo(20,-20.5+hr);ctx.lineTo(21,-19.6+hr);ctx.stroke()}}
+
+/* kum solucanı: kumdan çıkan halkalı gövde, dişli yuvarlak ağız */
+function svWorm(e,ph,col,c2){const dark=shade(col,-.4),lite=shade(col,.25),sand='#c9a86a';
+ ctx.fillStyle=shade(sand,-.12);ctx.beginPath();ctx.ellipse(-6,.5,10,3,0,0,6.28);ctx.fill();ctx.beginPath();ctx.ellipse(-25,.5,6,2.2,0,0,6.28);ctx.fill();
+ for(let i=0;i<5;i++){const t=i/4,x=-30+t*11,y=-Math.sin(t*3.14)*6.5;ctx.fillStyle=i%2?dark:col;ctx.beginPath();ctx.arc(x,y,3.6,0,6.28);ctx.fill()}
+ ctx.fillStyle=sand;ctx.beginPath();ctx.ellipse(-25,0,6,1.6,0,0,6.28);ctx.fill();
+ const N=9,pts=[];for(let i=0;i<=N;i++){const t=i/N;pts.push([-9+t*13+Math.sin(ph*1.5+t*3)*2.2*t,-t*21-Math.sin(ph*2+t*4)*.8*t,5.4+t*1.4])}
+ for(let i=0;i<pts.length-1;i++){const[x,y,r]=pts[i];ctx.fillStyle=svGrad(y-r,y+r,lite,col,dark);ctx.beginPath();ctx.arc(x,y,r,0,6.28);ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(x,y,r-.3,-2.2,-.9);ctx.stroke()}
+ ctx.fillStyle=c2;for(let i=1;i<pts.length-1;i+=2){const[x,y,r]=pts[i];ctx.beginPath();ctx.ellipse(x-r*.55,y,1.1,1.6,0,0,6.28);ctx.fill()}
+ const[hx,hy]=pts[N],op=1.6+Math.abs(Math.sin(ph*2))*1.4;
+ ctx.fillStyle=svGrad(hy-8,hy+8,lite,col,dark);ctx.beginPath();ctx.arc(hx,hy,7.4,0,6.28);ctx.fill();
+ ctx.strokeStyle=dark;ctx.lineWidth=1;ctx.beginPath();ctx.arc(hx-1.5,hy,6.2,1.9,4.4);ctx.stroke();
+ ctx.fillStyle='#3a0d0d';ctx.beginPath();ctx.ellipse(hx+4.4,hy,op,5,0,0,6.28);ctx.fill();
+ ctx.fillStyle='#7a1a1a';ctx.beginPath();ctx.ellipse(hx+4.8,hy,op*.5,2.6,0,0,6.28);ctx.fill();
+ ctx.fillStyle='#f4ead0';for(let k=0;k<8;k++){const a=k/8*6.28,tx=hx+4.4+Math.cos(a)*op,ty=hy+Math.sin(a)*5;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(a+3.14)*1.3+(k%2?.3:-.3),ty+Math.sin(a+3.14)*1.8);ctx.lineTo(tx+Math.cos(a+1.8)*.9,ty+Math.sin(a+1.8)*.9);ctx.fill()}
+ ctx.fillStyle='rgba(201,168,106,.8)';for(let k=0;k<3;k++){const f=((ph*.8+k*.33)%1);ctx.beginPath();ctx.arc(hx-4+k*2.5,hy+4+f*18,.9*(1-f)+.3,0,6.28);ctx.fill()}}
 
 /* kertenkele/semender */
 function svLizard(e,ph,col,c2){const sw=Math.sin(ph),dark=shade(col,-.4),belly=shade(col,.35),fire=e.k==='salam';
@@ -1944,7 +1961,7 @@ function svStorm(e,ph,col,c2){const f=Math.sin(ph);ctx.save();ctx.translate(0,-1
  ctx.strokeStyle='#1a2238';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(4,-16);ctx.quadraticCurveTo(7,-17.5,10,-15.5);ctx.stroke();
  ctx.restore()}
 function sideBody(e,ph){const col=e.col,c2=e.c2||shade(e.col,-.3);switch(svKind(e)){
- case'beast':return svBeast(e,ph,col,c2);case'boar':return svBoar(e,ph,col,c2);case'bear':return svBear(e,ph,col,c2);case'scorp':return svScorp(e,ph,col,c2);case'snake':return svSnake(e,ph,col,c2);
+ case'beast':return svBeast(e,ph,col,c2);case'boar':return svBoar(e,ph,col,c2);case'bear':return svBear(e,ph,col,c2);case'scorp':return svScorp(e,ph,col,c2);case'snake':return svSnake(e,ph,col,c2);case'worm':return svWorm(e,ph,col,c2);
  case'lizard':return svLizard(e,ph,col,c2);case'spider':return svSpider(e,ph,col,c2);case'blob':return svBlob(e,ph,col,c2);case'frog':return svFrog(e,ph,col,c2);
  case'griffin':return svBeast(e,ph,col,c2);case'bird':case'bat':case'owl':return svBird(e,ph,col,c2);case'dragon':return svDragon(e,ph,col,c2);
  case'golem':return svGolem(e,ph,col,c2);case'treant':return svTreant(e,ph,col,c2);
@@ -1980,7 +1997,7 @@ function enemySprite(e,x,y,r,bob){if(ctx===MAINCTX&&GFX.q===0&&!e.boss&&!e.mb){e
  tc.setTransform(1,0,0,1,0,0);tc.globalCompositeOperation='source-over';tc.clearRect(0,0,pw+2,pw+2);tc.drawImage(c,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='rgba(14,8,4,.9)';tc.fillRect(0,0,pw,pw);tc.globalCompositeOperation='source-over';
  const k=1/R,dw=pw*k,d=e.boss?1.4:.9;for(const[a,b2]of[[-d,0],[d,0],[0,-d],[0,d]])ctx.drawImage(t,0,0,pw,pw,x-half+a,y-half+b2,dw,dw);ctx.drawImage(c,0,0,pw,pw,x-half,y-half,dw,dw)}
 const XMON=[[['bwolf','wolf',{n:'Kara Kurt',c:'#3a3a42',c2:'#222228',zb:'Kara Alfa'}],['archer','bandit',{n:'Haydut Okçusu',rng:true,c:'#4a6a3a',zb:'Okçu Lideri'}],['bear','boar',{n:'Kahverengi Ayı',a:'bear',c:'#6a4a32',c2:'#4a3220',r:19,hp:1.4,zb:'Dev Ayı'}],['wspid','spider',{n:'Orman Örümceği',c:'#3a5a2a',c2:'#8a3a3a',zb:'Ağ Hükümdarı'}]],
- [['hyena','wolf',{n:'Sırtlan',c:'#c8a060',c2:'#8a6a3a',zb:'Sırtlan Lideri'}],['smage','icemage',{n:'Kum Büyücüsü',c:'#c8902a',acc:'#ffb02a',zb:'Kum Kahini'}],['sworm','snake',{n:'Kum Solucanı',c:'#c0a060',r:17,hp:1.3,zb:'Dev Solucan'}],['vulture','harpy',{n:'Akbaba',c:'#6a5a48',c2:'#c8b090',zb:'Leş Kralı'}]],
+ [['hyena','wolf',{n:'Sırtlan',c:'#c8a060',c2:'#8a6a3a',zb:'Sırtlan Lideri'}],['smage','icemage',{n:'Kum Büyücüsü',c:'#c8902a',acc:'#ffb02a',zb:'Kum Kahini'}],['sworm','snake',{n:'Kum Solucanı',a:'worm',c:'#b5865a',c2:'#6a3f2a',r:17,hp:1.3,zb:'Dev Solucan'}],['vulture','harpy',{n:'Akbaba',c:'#6a5a48',c2:'#c8b090',zb:'Leş Kralı'}]],
  [['frog','slime',{n:'Bataklık Kurbağası',c:'#5a8a3a',c2:'#3a6a2a',zb:'Dev Kurbağa'}],['ghoul','mummy',{n:'Bataklık Hortlağı',c:'#6a8a5a',zb:'Hortlak Lordu'}],['leech','slime',{n:'Zehirli Sülük',c:'#3a4a2a',c2:'#6a3a5a',zb:'Dev Sülük'}],['wisp','wraith',{n:'Bataklık Ateşi',c:'#3aa07a',c2:'#d0ffb0',zb:'Sis Ruhu'}]],
  [['owl','harpy',{n:'Kar Baykuşu',c:'#e8eef6',c2:'#b0c0d0',zb:'Ak Baykuş'}],['iknight','dknight',{n:'Buz Şövalyesi',c:'#6aa0d0',zb:'Buz Komutanı'}],['pbear','boar',{n:'Kutup Ayısı',c:'#eef2f6',c2:'#b8c8d8',r:19,hp:1.4,zb:'Beyaz Dev'}],['shard','cgolem',{n:'Buz Parçası',c:'#bfe8ff',c2:'#6ab0e0',zb:'Buz Dev'}]],
  [['lhound','wolf',{n:'Lav Tazısı',c:'#a03a1a',c2:'#ff6a2a',fx:'burn',zb:'Cehennem Tazısı'}],['fmage','icemage',{n:'Ateş Büyücüsü',c:'#b03a1a',acc:'#ff7a2a',zb:'Alev Kahini'}],['cinder','salam',{n:'Kor Yılanı',c:'#c03a1a',c2:'#ffd02a',zb:'Kor Kralı'}],['obs','mgolem',{n:'Obsidyen Muhafız',c:'#2a2a33',c2:'#ff4a1a',zb:'Obsidyen Dev'}]],
@@ -2714,7 +2731,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.85',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.86',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
