@@ -1321,7 +1321,7 @@ function update(dt){time+=dt;setBounds();if(HALL&&running)hallFrame(dt);if(runni
  if(!E.some(e=>e.boss&&!e.dead)){bossT-=dt;if(bossT<=0){spawnBoss();bossT=BRESP}}
  manageSpawns(dt);E=E.filter(e=>!e.dead);
  let n=null,nd=85;if(!P.dead)for(const c of NPCS){const dd=Math.hypot(c.x-P.x,c.y-P.y);if(dd<nd){nd=dd;n=c}}
- if(n!==nearNPC){nearNPC=n;const b=$('bTalk');b.classList.toggle('on',!!n);if(n)b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+(n.id==='portal'?'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>':'<path d="M4 5h16v11H9l-5 4z"/>')+'</svg><span><small>'+(n.id==='portal'?'Kullan':'Konuş')+'</small>'+esc(n.name)+'</span>'}
+ if(n!==nearNPC){nearNPC=n;const b=$('bTalk');b.classList.toggle('on',!!n);setTimeout(tkPos,0);if(n)b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+(n.id==='portal'?'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>':'<path d="M4 5h16v11H9l-5 4z"/>')+'</svg><span><small>'+(n.id==='portal'?'Kullan':'Konuş')+'</small>'+esc(n.name)+'</span>'}
  saveT-=dt;if(saveT<=0){saveT=10;save()}CLOUD.tick(dt)}
 function updFx(dt){for(const p of PT){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9}PT=PT.filter(p=>p.t>0);{const cap=GFX.q===2?500:GFX.q===1?260:120;if(PT.length>cap)PT=PT.slice(-cap)}
  for(const t of TX){t.t-=dt;if(t.k){const age=t.m-t.t;t.x+=t.vx*dt;t.vx*=.94;t.y-=(age<.25?70:18)*dt}else t.y-=32*dt}TX=TX.filter(t=>t.t>0);for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);shake=Math.max(0,shake-dt*20)}
@@ -2630,10 +2630,11 @@ function msgHtml(x){const me=x.u===SOC.me;const tm=x.ts?new Date(x.ts).toLocaleT
 const TRC={};async function chatTr(b){const sp=b.parentNode&&b.parentNode.querySelector('.ctx');if(!sp)return;if(sp.dataset.o){sp.textContent=sp.dataset.o;delete sp.dataset.o;sp.classList.remove('tr');return}const src=sp.textContent,tl=(()=>{try{return localStorage.getItem('ejder_lang')==='en'?'en':'tr'}catch(e){return'tr'}})(),ck=tl+'|'+src;b.textContent='⏳';try{let out=TRC[ck];if(!out){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(src.slice(0,400)));const j=await r.json();out=(j[0]||[]).map(x=>x[0]).join('');TRC[ck]=out}sp.dataset.o=src;sp.textContent=out;sp.classList.add('tr')}catch(e){toast('Çeviri şu an yapılamadı')}b.textContent='🌐'}
 const CHAT_TTL=10*60*1000;function chatVis(){const pub=SOC.ch==='w'||/^z\d\d?$/.test(SOC.ch)||SOC.ch==='h';return pub?SOC.msgs.filter(x=>!x.ts||Date.now()-x.ts<CHAT_TTL):SOC.msgs}
 let tkKey='',tkUntil=0,tkTimer=0;
+function tkPos(){const t=$('chatTk'),b=$('bTalk');if(!t||!b)return;if(b.classList.contains('on')&&document.body.classList.contains('portrait')){const r=b.getBoundingClientRect();t.style.bottom=Math.max(innerHeight-r.top+8,innerHeight*.21)+'px'}else t.style.bottom=''}
 function chatTick(){const t=$('chatTk');if(!t)return;if(!SOC.on||!running||!chatVis().length){t.classList.remove('on');return}
  const last=SOC.msgs[SOC.msgs.length-1],key=SOC.ch+'|'+(last.ts||'')+'|'+last.u+'|'+String(last.t).slice(0,20);if(key!==tkKey){const first=!tkKey;tkKey=key;if(!first){tkUntil=Date.now()+5000;if(last.u!==SOC.me&&curModal!=='chat'){chatNew=true;badge()}}}
  if(Date.now()>=tkUntil){t.classList.remove('on');return}clearTimeout(tkTimer);tkTimer=setTimeout(chatTick,tkUntil-Date.now()+50);
- t.innerHTML='<i>'+esc(chLabel(SOC.ch))+'</i>'+SOC.msgs.slice(-3).map(x=>'<div><b>'+esc(String(x.n||'?').slice(0,16))+':</b> '+esc(x.t.slice(0,90))+'</div>').join('');t.classList.add('on')}
+ tkPos();t.innerHTML='<i>'+esc(chLabel(SOC.ch))+'</i>'+SOC.msgs.slice(-3).map(x=>'<div><b>'+esc(String(x.n||'?').slice(0,16))+':</b> '+esc(x.t.slice(0,90))+'</div>').join('');t.classList.add('on')}
 function chatTabKey(){const c=SOC.ch;if(chatDL)return'd';if(c==='w')return'w';if(c==='h'||/^z\d\d?$/.test(c))return'r';if(c.startsWith('p_'))return'p';if(c.startsWith('g_'))return'g';if(c.startsWith('d:'))return'd';return'w'}
 function chatHtml(){const tk=chatTabKey(),dmu=SOC.dmUnread(),ni=SOC.invites.length;
  const tabs=[['w','Dünya'],['r',HALL?'Salon':'Bölge'],['p','Takım'],['g','İttifak'],['d','Özel'+(dmu?' ('+dmu+')':'')],['s','Sosyal'+(ni?' ('+ni+')':'')]];
@@ -2732,7 +2733,7 @@ function hallFrame(dt){roomFrame(HALL,dt)}
 function hallTick(dt){P.x=clamp(P.x,HX-HW+26,HX+HW-26);P.y=clamp(P.y,HY-HH+96,HY+HH-26);
  if(Math.abs(P.x-HX)<120&&P.y<HY-HH+130)P.y=HY-HH+130;
  let n=null,nd=95;for(const c of HOBJ){if(c.id==='hfire')continue;const dd=Math.hypot(c.x-P.x,c.y-P.y);if(dd<nd){nd=dd;n=c}}
- if(n!==nearNPC){nearNPC=n;const b=$('bTalk');b.classList.toggle('on',!!n);if(n)b.textContent=n.name}
+ if(n!==nearNPC){nearNPC=n;const b=$('bTalk');b.classList.toggle('on',!!n);setTimeout(tkPos,0);if(n)b.textContent=n.name}
  if(DUEL)duelTick(dt)}
 function hallTap(w){for(const u in HALL.others){const o=HALL.others[u];if(Math.hypot(o.x-w.x,o.y-14-w.y)<30){openPM(u,o.n);return true}}
  for(const c of HOBJ){if(c.id==='hfire')continue;if(Math.hypot(c.x-w.x,c.y-w.y)<55&&Math.hypot(c.x-P.x,c.y-P.y)<150){openNPC(c);return true}}return false}
