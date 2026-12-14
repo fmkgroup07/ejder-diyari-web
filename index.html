@@ -1118,11 +1118,11 @@ function wbaEnter(){if(GEV||ARENA||HALL||DMAP||!running){toast('Önce bulunduğu
  closeModal();AUTO.tgt=null;autoBtn();worldLeave();if(WB.e){const k=E.indexOf(WB.e);if(k>=0)E.splice(k,1);WB.e=null}
  GEV={k:'wb',t:1e9,gold:0,xp:0,kills:0,st:{E,DROPS,STQ,MBQ,bossT,x:P.x,y:P.y}};E=[];DROPS=[];PROJ=[];EPROJ=[];TELE=[];PTELE=[];RAINS=[];
  P.x=AR_X;P.y=AR_Y+AR_R-70;P.face=-Math.PI/2;PETPOS={x:P.x,y:P.y};P.walkTo=null;document.body.classList.add('gev','arena');$('arhud').classList.add('on');placeArhud();placeRun();toast('⚡ Dünya Boss Meydanı',true,'#ffcf4a');SFX.warp&&SFX.warp()}
-function wbaLeave(msg){const G2=GEV;if(!G2||G2.k!=='wb')return;worldLeave();if(WB.e){WB.e=null}GEV=null;const st=G2.st;E=st.E;DROPS=st.DROPS;STQ=st.STQ;MBQ=st.MBQ;bossT=st.bossT;P.x=st.x;P.y=st.y;PETPOS={x:P.x,y:P.y};PROJ=[];EPROJ=[];$('arhud').classList.remove('on');document.body.classList.remove('arena','gev');AUTO.tgt=null;placeRun();save();if(msg)toast(msg,true,'#ffcf4a')}
+function wbaLeave(msg){const G2=GEV;if(!G2||G2.k!=='wb')return;worldLeave();if(WB.e){WB.e=null}GEV=null;if(P.dead||P.hp<=0){P.dead=false;P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5)}P.bl=null;P.po=null;P.inv=2;P.dash=null;P.walkTo=null;atkHeld=false;TELE=[];PTELE=[];RAINS=[];try{$('death').classList.remove('on')}catch(e){}const st=G2.st;E=st.E;for(const e of E){e.aggro=false;e.tgt=null}DROPS=st.DROPS;STQ=st.STQ;MBQ=st.MBQ;bossT=st.bossT;P.x=st.x;P.y=st.y;PETPOS={x:P.x,y:P.y};PROJ=[];EPROJ=[];$('arhud').classList.remove('on');document.body.classList.remove('arena','gev');AUTO.tgt=null;placeRun();save();if(msg)toast(msg,true,'#ffcf4a')}
 function wbaSpawn(key){const bk=MAPS[MAPS.length-1].boss,lv=Math.min(MAXLV,P.lv+3),e=spawnEnemy(bk,AR_X,AR_Y-40,lv);if(!e)return;e.boss=true;e.wb=true;e.name='⚡ Kadim Ejder';
  e.hp=e.maxHp=Math.round(monStats(bk,150).hp*120);e.aggroR=AR_R*2;e.xp=Math.round(e.xp*3);const same=WB.key===key;WB.e=e;WB.key=key;if(!same){WB.my=0;WB.oth=0;WB.top=0;WB.rew=false}WB.lastHp=e.hp=Math.max(1,e.maxHp-WB.my-WB.oth);WB.t=0;toast("⚡ KADİM EJDER UYANDI! Herkes saldırsın!",true,'#ffcf4a');SFX.boss&&SFX.boss()}
 function wbaTick(dt){const G2=GEV;G2.pr=(G2.pr||0)-dt;if(G2.pr<=0){G2.pr=.5;placeRun()}const ad=Math.hypot(P.x-AR_X,P.y-AR_Y);if(ad>AR_R-20){P.x=AR_X+(P.x-AR_X)/ad*(AR_R-20);P.y=AR_Y+(P.y-AR_Y)/ad*(AR_R-20)}
- E=E.filter(e=>!e.dead);const key=wbaKey(),t=trNow();if(P.dead){G2.rT=(G2.rT||6)-dt;if(G2.rT<=0){P.dead=false;P.hp=maxHp();P.mp=maxMp();P.x=AR_X;P.y=AR_Y+AR_R-70;PETPOS={x:P.x,y:P.y};toast('Dirildin, savaşa devam!',false,'#7cf07c')}}
+ E=E.filter(e=>!e.dead);const key=wbaKey(),t=trNow();if(P.dead){G2.rT=(G2.rT||6)-dt;if(G2.rT<=0){P.dead=false;P.bl=null;P.po=null;P.inv=2;G2.rT=null;P.hp=maxHp();P.mp=maxMp();P.x=AR_X;P.y=AR_Y+AR_R-70;PETPOS={x:P.x,y:P.y};toast('Dirildin, savaşa devam!',false,'#7cf07c')}}
  if(!wbaOpen()){wbaLeave(WB.done[key]?'':"Dünya Boss Meydanı kapandı. Kadim Ejder bu gece kaçtı...");return}
  if(WB.done[key]){G2.endT=(G2.endT==null?10:G2.endT)-dt;if(G2.endT<=0){wbaLeave("Meydan kapandı. Yarın 20:55'te görüşmek üzere!");return}}
  else if(wbaLive()&&(!WB.e||WB.key!==key||!E.includes(WB.e)))wbaSpawn(key);
@@ -1293,7 +1293,8 @@ function updProj(dt){for(const p of PROJ){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
 function explode(p){p.exploded=true;FX.push({k:'ring',x:p.x,y:p.y,r0:10,r1:p.aoe,t:.35,max:.35,col:'#ff8a2a'});burst(p.x,p.y,'#ffb02a',22,true);SFX.boom();for(const e of E)if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<p.aoe+e.r)hitEnemy(e,p.mult,p.kind)}
 function update(dt){time+=dt;setBounds();if(HALL&&running)hallFrame(dt);if(running&&P)worldFrame(dt);if(running&&P&&!HALL&&!ARENA&&!GEV&&!(typeof DMAP!=='undefined'&&DMAP))wbTick(dt);updPlayer(dt);if(!running)return;for(const e of E)if(!e.dead){if(e.clone)updClone(e,dt);else if(!e.remote)updEnemy(e,dt)}separate();updProj(dt);
  for(const t of TELE){t.t-=dt;if(t.t<=0&&!t.done){t.done=true;if(Math.hypot(P.x-t.x,P.y-t.y)<t.r)enemyHits(t.src,t.mult);FX.push({k:'ring',x:t.x,y:t.y,r0:30,r1:t.r,t:.4,max:.4,col:'#ff5a2a'});burst(t.x,t.y,'#ff7a2a',30);shake=Math.max(shake,8);SFX.boom()}}TELE=TELE.filter(t=>!t.done);
- if(GEV){if(GEV.k==='wb'){wbaTick(dt);try{worldFrame(dt)}catch(e){}}else gevTick(dt);asellFlush(dt);saveT-=dt;if(saveT<=0){saveT=10;save()}return}
+ if(!GEV&&!ARENA&&!ISV&&P.dead&&!$('death').classList.contains('on')){P._dz=(P._dz||0)+dt;if(P._dz>2){P._dz=0;respawn()}}else P._dz=0;if(!GEV&&!P.dead&&P.hp<=0){P.hp=0;die()}
+  if(GEV){if(GEV.k==='wb'){wbaTick(dt);try{worldFrame(dt)}catch(e){}}else gevTick(dt);asellFlush(dt);saveT-=dt;if(saveT<=0){saveT=10;save()}return}
  if(DMAP){if(DUEL)duelTick(dt);else if(ISV)isvTick(dt);else DMAP=false;saveT-=dt;if(saveT<=0){saveT=10;save()}CLOUD.tick(dt);return}
  if(HALL){hallTick(dt);saveT-=dt;if(saveT<=0){saveT=10;save()}CLOUD.tick(dt);return}
  if(ARENA){arenaTick(dt);E=E.filter(e=>!e.dead||e.clone);saveT-=dt;if(saveT<=0){saveT=10;save()}return}
@@ -2710,7 +2711,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='5.83',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='5.84',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updRestart(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
