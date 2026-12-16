@@ -601,7 +601,7 @@ function skSpent(c){let n=0;SKILLS[c.cls].forEach((x,i)=>{if(c.lv>=x.lv)n+=c.sk.
 const skPts=c=>Math.max(0,(c.lv-1)-skSpent(c));
 
 /* ---------- data: maps & monsters ---------- */
-const WORLD=6600,CX=WORLD/2,CY=WORLD/2,VR=470,LX=5150,LY=5150,BW0=480,BW1=6120,GS=4,GW=WORLD/GS,MAXLV=300;let BAG=60;
+const WORLD=7400,CX=WORLD/2,CY=WORLD/2,VR=470,LX=5820,LY=5820,BW0=380,BW1=7020,GS=4,GW=WORLD/GS,MAXLV=300;let BAG=60;
 const SPAWN={x:CX,y:CY+60};let B0=BW0,B1=BW1;function setBounds(){const sp=(typeof ARENA!=='undefined'&&ARENA)||(typeof HALL!=='undefined'&&HALL)||(typeof DMAP!=='undefined'&&DMAP)||(typeof GEV!=='undefined'&&GEV);B0=sp?0:BW0;B1=sp?WORLD:BW1}
 const MAPS=[
  {n:'Yeşil Vadi',lv:1,g:{v:[176,150,104],z:[[86,146,62],[104,140,58],[132,128,70],[110,104,86]],l:[98,44,40]},tree:'oak',tc:[['#2c6527','#3f8a36'],['#3f6e26','#56903a'],['#5e6a26','#7a8a36'],['#434e2c','#58663a']],rock:'#8b8a86',fl:['#f4e04d','#f28ab2','#ffffff','#b48cf2'],mons:['wolf','boar','bandit','orc'],boss:'orcking',lair:"Gorthak'ın Kalesi",wall:'#d1aa72',well:'#2f6fb0'},
@@ -654,7 +654,7 @@ const MON={
  spawn:{n:'Ejder Yavrusu',a:'snake',c:'#b3261e',c2:'#e0a030',r:14,spd:105,fx:'bleed',zb:'Ateş Yavrusu'},
  dragon:{n:'Kızıl Ejder Azdahar',ak:"Azdahar'ı",a:'dragon',c:'#b3261e',c2:'#e0a030',r:46,spd:72,boss:1,fx:'bleed'}};
 const ZBPOS=[[.6,820],[2.2,1400],[3.8,1920],[5.3,2460]];
-const ZB=[1150,1650,2200],ZO=2750; // bölge sınır yarıçapları (z0,z1,z2) ve dış sınır
+const ZB=[1300,1950,2600],ZO=3250; // bölge sınır yarıçapları (z0,z1,z2) ve dış sınır
 const mapUnlock=m=>m===0?1:25*m;
 const zoneLv=(m,i)=>(m===0?0:25*m)+[1,7,13,19][i];
 const bossLv=m=>25*(m+1);
@@ -2880,7 +2880,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.04',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.05',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -2916,7 +2916,7 @@ const MOBS={room:null,s:{},q:[],pc:{},joinT:0,
  on(){return !!(SRV.ok&&SRV.R&&SRV.R.srv&&this.room==='w'+P.map)},
  hold(){return !!(SRV.ok&&SRV.R&&SRV.R.srv&&this.room!=='w'+P.map&&Date.now()-this.joinT<5000)},
  pos(id){const k=P.map+'_'+id;if(k in this.pc)return this.pc[k];let sd=P.map*1009+id*7919+17;const r=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const zi=id<20?0:id<38?1:id<62?2:3,R=[[VR+70,ZB[0]-40],[ZB[0]+40,ZB[1]-40],[ZB[1]+40,ZB[2]-40],[ZB[2]+40,ZO-60]][zi],j=id-[0,20,38,62][zi]+.5,o1=(P.map*.137)%1,o2=(P.map*.291)%1;let o=null;
+  const zi=id<26?0:id<58?1:id<104?2:3,R=[[VR+70,ZB[0]-40],[ZB[0]+40,ZB[1]-40],[ZB[1]+40,ZB[2]-40],[ZB[2]+40,ZO-60]][zi],j=id-[0,26,58,104][zi]+.5,o1=(P.map*.137)%1,o2=(P.map*.291)%1;let o=null;
   for(let i=0;i<12&&!o;i++){const u=(j*.7548776662+o1+(i?r():0))%1,v=(j*.5698402910+o2+(i?r()*.1:0))%1,rad=Math.sqrt(R[0]*R[0]+v*(R[1]*R[1]-R[0]*R[0])),an=u*6.2832,x=CX+Math.cos(an)*rad,y=CY+Math.sin(an)*rad,z=zoneAt(x,y);if(z&&z[0]==='z')o={x,y,zi:+z[1]}}
   return this.pc[k]=o},
  key(d,zi,id){const X=XMON[P.map]||[],M=MAPS[P.map].mons,pool=[M[zi],M[zi],M[Math.min(3,zi+1)],M[Math.max(0,zi-1)]].concat(X.map(x=>x[0]));return pool[(((d.v|0)*7+((id|0)*13))%pool.length+pool.length)%pool.length]},
