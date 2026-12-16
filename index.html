@@ -601,7 +601,7 @@ function skSpent(c){let n=0;SKILLS[c.cls].forEach((x,i)=>{if(c.lv>=x.lv)n+=c.sk.
 const skPts=c=>Math.max(0,(c.lv-1)-skSpent(c));
 
 /* ---------- data: maps & monsters ---------- */
-const WORLD=6600,CX=WORLD/2,CY=WORLD/2,VR=470,LX=5150,LY=5150,BW0=800,BW1=5800,GS=4,GW=WORLD/GS,MAXLV=300;let BAG=60;
+const WORLD=6600,CX=WORLD/2,CY=WORLD/2,VR=470,LX=5150,LY=5150,BW0=480,BW1=6120,GS=4,GW=WORLD/GS,MAXLV=300;let BAG=60;
 const SPAWN={x:CX,y:CY+60};let B0=BW0,B1=BW1;function setBounds(){const sp=(typeof ARENA!=='undefined'&&ARENA)||(typeof HALL!=='undefined'&&HALL)||(typeof DMAP!=='undefined'&&DMAP)||(typeof GEV!=='undefined'&&GEV);B0=sp?0:BW0;B1=sp?WORLD:BW1}
 const MAPS=[
  {n:'Yeşil Vadi',lv:1,g:{v:[176,150,104],z:[[86,146,62],[104,140,58],[132,128,70],[110,104,86]],l:[98,44,40]},tree:'oak',tc:[['#2c6527','#3f8a36'],['#3f6e26','#56903a'],['#5e6a26','#7a8a36'],['#434e2c','#58663a']],rock:'#8b8a86',fl:['#f4e04d','#f28ab2','#ffffff','#b48cf2'],mons:['wolf','boar','bandit','orc'],boss:'orcking',lair:"Gorthak'ın Kalesi",wall:'#d1aa72',well:'#2f6fb0'},
@@ -928,8 +928,8 @@ const BRESP=60;let bossT=0,curZone='',paused=true,running=false,shake=0,atkHeld=
 const SET={snd:true,vib:true,auto:true,rank:true,others:true,mus:55,sfx:80,gfx:'auto',fps:60,eco:false};
 const joy={id:null,ox:0,oy:0,x:0,y:0,px:0,py:0,lock:null,inL:false,ld:null};
 const keys={};
-const NPCS=[{id:'muhtar',name:'Köy Muhtarı',x:3300,y:3018,col:'#c9a227'},{id:'tuccar',name:'Tüccar',x:3160,y:3215,col:'#3d8b4f'},{id:'demirci',name:'Demirci',x:3558,y:3100,col:'#6b6f78'},{id:'simyaci',name:'Simyacı',x:3030,y:3590,col:'#6a3a9a'},{id:'petci',name:'Pet Bakıcısı',x:3535,y:3590,col:'#c06a2a'},{id:'portal',name:'Işınlanma Kapısı',x:3550,y:3340,col:'#9a6aff'},{id:'arena',name:'Arena Ustası',x:3050,y:3315,col:'#a02a2a'},{id:'hall',name:'Ana Salon',x:3300,y:3565,col:'#b0602a'},{id:'ozan',name:'Gezgin Ozan',x:3480,y:3205,col:'#2a7a9a'},{id:'depo',name:'Depocu',x:3042,y:3100,col:'#7a5a2a'}];
-const HOUSES=[{x:3300,y:2930,c:'#8a2f2a',k:'muhtar',n:'Muhtarlık Konağı'},{x:3042,y:3014,c:'#5a3a20',k:'depo',n:'Ambar'},{x:3558,y:3014,c:'#3c4048',k:'demirci',n:'Demirci Ocağı'},{x:3030,y:3505,c:'#4a2a6a',k:'simyaci',n:'Simya Evi'},{x:3585,y:3530,c:'#6a4a2a',k:'petci',n:'Pet Ahırı'},{x:2925,y:3300,c:'#9c3b2e',k:'house'},{x:3675,y:3300,c:'#2e5f9c',k:'house'}];
+const NPCS=[{id:'muhtar',name:'Köy Muhtarı',x:CX+0,y:CY-282,col:'#c9a227'},{id:'tuccar',name:'Tüccar',x:CX-140,y:CY-85,col:'#3d8b4f'},{id:'demirci',name:'Demirci',x:CX+258,y:CY-200,col:'#6b6f78'},{id:'simyaci',name:'Simyacı',x:CX-270,y:CY+290,col:'#6a3a9a'},{id:'petci',name:'Pet Bakıcısı',x:CX+235,y:CY+290,col:'#c06a2a'},{id:'portal',name:'Işınlanma Kapısı',x:CX+250,y:CY+40,col:'#9a6aff'},{id:'arena',name:'Arena Ustası',x:CX-250,y:CY+15,col:'#a02a2a'},{id:'hall',name:'Ana Salon',x:CX+0,y:CY+265,col:'#b0602a'},{id:'ozan',name:'Gezgin Ozan',x:CX+180,y:CY-95,col:'#2a7a9a'},{id:'depo',name:'Depocu',x:CX-258,y:CY-200,col:'#7a5a2a'}];
+const HOUSES=[{x:CX+0,y:CY-370,c:'#8a2f2a',k:'muhtar',n:'Muhtarlık Konağı'},{x:CX-258,y:CY-286,c:'#5a3a20',k:'depo',n:'Ambar'},{x:CX+258,y:CY-286,c:'#3c4048',k:'demirci',n:'Demirci Ocağı'},{x:CX-270,y:CY+205,c:'#4a2a6a',k:'simyaci',n:'Simya Evi'},{x:CX+285,y:CY+230,c:'#6a4a2a',k:'petci',n:'Pet Ahırı'},{x:CX-375,y:CY+0,c:'#9c3b2e',k:'house'},{x:CX+375,y:CY+0,c:'#2e5f9c',k:'house'}];
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -1031,7 +1031,7 @@ function buildMap(m){if(builtMap===m)return;builtMap=m;const M=MAPS[m];const g=G
  if(m===2){g.fillStyle='rgba(40,90,70,.5)';for(let i=0;i<70;i++){g.beginPath();g.ellipse(hash(i,3)*GW,hash(i,5)*GW,8+hash(i,4)*20,5+hash(i,6)*10,0,0,7);g.fill()}}
  g.fillStyle=m===3||m===6?'rgba(220,240,255,.35)':'rgba(200,80,20,.35)';for(let i=0;i<50;i++){g.beginPath();g.arc(LX/GS-50+hash(i,1)*100,LY/GS-50+hash(i,2)*100,3+hash(i,3)*7,0,7);g.fill()}
  const sr=mulberry(1337+m*77);DEC=[];
- for(let i=0;i<2000;i++){const x=BW0+sr()*(BW1-BW0),y=BW0+sr()*(BW1-BW0),z=zoneAt(x,y),r=sr(),s=.7+sr()*.6,v=sr();if(z==='v')continue;if(Math.abs(x-CX)<34||Math.abs(y-CY)<34)continue;DEC.push({x,y,z,k:r<.4?'tree':r<.56?'rock':'flower',s,v})}}
+ for(let i=0;i<2800;i++){const x=BW0+sr()*(BW1-BW0),y=BW0+sr()*(BW1-BW0),z=zoneAt(x,y),r=sr(),s=.7+sr()*.6,v=sr();if(z==='v')continue;if(Math.abs(x-CX)<34||Math.abs(y-CY)<34)continue;DEC.push({x,y,z,k:r<.4?'tree':r<.56?'rock':'flower',s,v})}}
 
 /* ---------- spawning ---------- */
 function monBand(lv){return lv>=50&&lv<75?[.95,.85]:lv>=125&&lv<150?[.9,.8]:lv>=150&&lv<175?[.85,.72]:lv>=175&&lv<200?[.9,.8]:lv>=200&&lv<250?[.95,.88]:[1,1]}
@@ -2880,7 +2880,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.03',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.04',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -2916,15 +2916,15 @@ const MOBS={room:null,s:{},q:[],pc:{},joinT:0,
  on(){return !!(SRV.ok&&SRV.R&&SRV.R.srv&&this.room==='w'+P.map)},
  hold(){return !!(SRV.ok&&SRV.R&&SRV.R.srv&&this.room!=='w'+P.map&&Date.now()-this.joinT<5000)},
  pos(id){const k=P.map+'_'+id;if(k in this.pc)return this.pc[k];let sd=P.map*1009+id*7919+17;const r=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const zi=id<20?0:id<35?1:id<61?2:3,R=[[500,1100],[1250,1600],[1750,2150],[2300,2740]][zi],j=id-[0,20,35,61][zi]+.5,o1=(P.map*.137)%1,o2=(P.map*.291)%1;let o=null;
+  const zi=id<20?0:id<38?1:id<62?2:3,R=[[VR+70,ZB[0]-40],[ZB[0]+40,ZB[1]-40],[ZB[1]+40,ZB[2]-40],[ZB[2]+40,ZO-60]][zi],j=id-[0,20,38,62][zi]+.5,o1=(P.map*.137)%1,o2=(P.map*.291)%1;let o=null;
   for(let i=0;i<12&&!o;i++){const u=(j*.7548776662+o1+(i?r():0))%1,v=(j*.5698402910+o2+(i?r()*.1:0))%1,rad=Math.sqrt(R[0]*R[0]+v*(R[1]*R[1]-R[0]*R[0])),an=u*6.2832,x=CX+Math.cos(an)*rad,y=CY+Math.sin(an)*rad,z=zoneAt(x,y);if(z&&z[0]==='z')o={x,y,zi:+z[1]}}
   return this.pc[k]=o},
- key(d,zi){const X=XMON[P.map];return d.v>0&&X&&X[d.v-1]?X[d.v-1][0]:MAPS[P.map].mons[zi]},
+ key(d,zi,id){const X=XMON[P.map]||[],M=MAPS[P.map].mons,pool=[M[zi],M[zi],M[Math.min(3,zi+1)],M[Math.max(0,zi-1)]].concat(X.map(x=>x[0]));return pool[(((d.v|0)*7+((id|0)*13))%pool.length+pool.length)%pool.length]},
  live(id){for(const e of E)if(e.sid===id&&!e.dead)return e;return null},
  spawn(id){const d=this.s[id];if(!d||d.x==null)return;if(d.big){const e=spawnEnemy(MAPS[P.map].boss,d.x,d.y,bossLv(P.map));e.sid=id;e.tg=d.tg||'';e.big=true;e.name='Dev '+e.name;e.hp=e.maxHp=Math.round(e.maxHp*4);e.aggroR=380;e.xp=Math.round(e.xp*3);if(d.f>0)e.hp=Math.max(1,Math.round(e.maxHp*(1-d.f/1000)));SRV.send({t:'mmax',id,max:e.maxHp});return}
-  const zz=zoneAt(d.x,d.y),zi=Math.max(0,Math.min(3,zz&&zz[0]==='z'?+zz[1]:0));const e=spawnEnemy(this.key(d,zi),d.x,d.y,Math.min(MAXLV,bossLv(P.map),zoneLv(P.map,zi)+d.lo));e.sid=id;e.tg=d.tg||'';if(d.el&&(P.map>0||zi>0))makeElite(e);if(d.f>0)e.hp=Math.max(1,Math.round(e.maxHp*(1-d.f/1000)));SRV.send({t:'mmax',id,max:e.maxHp})},
+  const zz=zoneAt(d.x,d.y),zi=Math.max(0,Math.min(3,zz&&zz[0]==='z'?+zz[1]:0));const e=spawnEnemy(this.key(d,zi,id),d.x,d.y,Math.min(MAXLV,bossLv(P.map),zoneLv(P.map,zi)+d.lo));e.sid=id;e.tg=d.tg||'';if(d.el&&(P.map>0||zi>0))makeElite(e);if(d.f>0)e.hp=Math.max(1,Math.round(e.maxHp*(1-d.f/1000)));SRV.send({t:'mmax',id,max:e.maxHp})},
  tick(){const L=new Set(),rp=[];for(const e of E){if(e.dead)continue;if(e.sid!=null)L.add(e.sid);else if(!e.stone&&!e.boss&&!e.mb&&!e.clone&&!e.remote&&!e.wb&&!e.aggro&&!e.elite)e.dead=true}
-  for(const id in this.s){const i=+id,d=this.s[id];if(d.x==null){if(!d.rep){const p=this.pos(i);if(p){d.rep=1;const k=MON[this.key(d,p.zi)]||{};rp.push([i,Math.round(p.x),Math.round(p.y),k.spd||80,k.rng?1:0,zoneLv(P.map,p.zi)])}}continue}if(L.has(i))continue;if(Math.hypot(d.x-P.x,d.y-P.y)<1100)this.spawn(i)}
+  for(const id in this.s){const i=+id,d=this.s[id];if(d.x==null){if(!d.rep){const p=this.pos(i);if(p){d.rep=1;const k=MON[this.key(d,p.zi,i)]||{};rp.push([i,Math.round(p.x),Math.round(p.y),k.spd||80,k.rng?1:0,zoneLv(P.map,p.zi)])}}continue}if(L.has(i))continue;if(Math.hypot(d.x-P.x,d.y-P.y)<1100)this.spawn(i)}
   for(let q=0;q<rp.length;q+=50)SRV.send({t:'mpos',p:rp.slice(q,q+50)})},
  follow(e,dt){const d=this.s[e.sid];if(d&&d.x!=null){const ox=e.x,oy=e.y,k=Math.min(1,dt*9);e.x+=(d.x-e.x)*k;e.y+=(d.y-e.y)*k;if(Math.hypot(d.x-e.x,d.y-e.y)>300){e.x=d.x;e.y=d.y}if(Math.hypot(e.x-ox,e.y-oy)>.15){e.walk+=dt;e.fa=Math.atan2(e.y-oy,e.x-ox)}}
   e.aggro=e.prov=!!(d&&d.tg&&d.tg===SOC.me)&&!P.dead&&zoneAt(P.x,P.y)!=='v';if(e.stun>0){e.stun-=dt;return}e.atkT-=dt;if(!e.aggro)return;
@@ -3694,7 +3694,12 @@ function autoOk(e){return e&&!e.dead&&!e.boss&&!e.wb&&!e.mb&&!e.remote&&!e.clone
 /* oyuncunun seviyesine uygun bölge: seviyesi yeten en yüksek bölge */
 function autoZone(){let zi=0;for(let i=0;i<4;i++)if(zoneLv(P.map,i)<=P.lv+2)zi=i;return zi}
 const ZRAD=[[VR+120,ZB[0]],[ZB[0],ZB[1]],[ZB[1],ZB[2]],[ZB[2],ZO]];
-function autoStep(dt){if(!AUTO.on)return null;
+function autoStep(dt){if(!AUTO.on)return null;if(!AUTO.BL)AUTO.BL=new WeakMap();
+ if(AUTO.det&&time<AUTO.det.u&&!P.dead&&!GEV)return AUTO.det.v;
+ const v=autoStep0(dt);
+ if(v&&!GEV){const s=AUTO.sp;if(!s||time-s.t>1.4){if(s&&Math.hypot(P.x-s.x,P.y-s.y)<18){if(AUTO.tgt){AUTO.BL.set(AUTO.tgt,time+15);AUTO.tgt=null}const a=Math.atan2(v.y,v.x)+(Math.random()<.5?1.7:-1.7)+rnd(-.4,.4);AUTO.det={v:{x:Math.cos(a),y:Math.sin(a)},u:time+.9};AUTO.home={x:CX+(P.x-CX)*.85,y:CY+(P.y-CY)*.85}}AUTO.sp={x:P.x,y:P.y,t:time}}}else AUTO.sp=null;
+ return v}
+function autoStep0(dt){
  if(GEV&&!P.dead){if(P.hp<maxHp()*.25&&P.potH<=0)return null;let t=AUTO.tgt;if(!t||t.dead||!t.ev){t=null;let bd=1e9;for(const e of E){if(e.dead||!e.ev)continue;const d=dist(e,P);if(d<bd){bd=d;t=e}}AUTO.tgt=t}if(!t)return null;const rng=P.cls==='savasci'||P.cls==='ninja'?(t.r||12)+P.r+26:250,d=dist(t,P);if(d>rng){const l=d||1;return{x:(t.x-P.x)/l,y:(t.y-P.y)/l}}P.face=Math.atan2(t.y-P.y,t.x-P.x);basicAttack();for(let i=0;i<3;i++){const sk=SKILLS[P.cls][i];if(!sk||sk.off||P.lv<sk.lv||P.cds[i]>0)continue;if(P.mp<skCost(sk)+maxMp()*.12)continue;useSkill(i,true);break}return null}
  if(ARENA||HALL||DMAP||GEV||P.dead){AUTO.on=false;autoBtn();return null}
  const a=ahState();a.u+=dt;if(ahLeft()<=0){AUTO.on=false;autoBtn();toast('Bugünkü otomatik av süren bitti');openAutoShop();return null}
@@ -4398,7 +4403,7 @@ dmgText=function(t){
 
 /* ---------- 9. daha akıllı oto av: seviyenin çok üstüne çıkmaz ---------- */
 autoOk=function(e){
- return e&&!e.dead&&!e.boss&&!e.wb&&!e.mb&&!e.remote&&!e.clone&&!e.stone&&(e.lv||1)<=P.lv+2&&(e.lv||1)>=Math.min(P.lv-8,zoneLv(P.map,autoZone()))&&zoneAt(e.x,e.y)!=='v';
+ return e&&!e.dead&&!e.boss&&!e.wb&&!e.mb&&!e.remote&&!e.clone&&!e.stone&&!(AUTO.BL&&AUTO.BL.get(e)>time)&&e.x>B0+30&&e.y>B0+30&&e.x<B1-30&&e.y<B1-30&&(e.lv||1)<=P.lv+2&&(e.lv||1)>=Math.min(P.lv-8,zoneLv(P.map,autoZone()))&&zoneAt(e.x,e.y)!=='v';
 };
 
 /* ---------- 10. görev oku: her seviyede çalışır, hedefte ışık halkası ve mesafe ---------- */
