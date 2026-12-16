@@ -2481,7 +2481,7 @@ const CLOUD={user:null,busy:false,last:0,msg:'',up:[0,0,0],pushT:45,
   try{localStorage.setItem(OKEY,this.user.uid)}catch(e){}this.up=[0,0,0];this.msg='';await this.sync(true);if(!this.msg)this.msg=okMsg;SOC.stop();SOC.start()},
  /* Google ile giriş: Android'de yerel Google penceresi (Capacitor Firebase Authentication eklentisi), sonra Firebase REST */
  gPlug(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseAuthentication||null}catch(e){return null}},
- async gToken(){const FA=this.gPlug();if(!FA)throw new Error('NOGOOGLE');let r;try{r=await FA.signInWithGoogle({skipNativeAuth:true})}catch(e){const m=String(e&&(e.message||e.code)||'');throw new Error(/cancel|iptal|12501|16:/i.test(m)?'GCANCEL':'GFAIL:'+m.slice(0,60))}
+ async gToken(){const FA=this.gPlug();if(!FA)throw new Error('NOGOOGLE');let r;try{try{r=await FA.signInWithGoogle({skipNativeAuth:true})}catch(e1){if(!/reauth|\[16\]|no credential/i.test(String(e1&&(e1.message||e1.code)||'')))throw e1;r=await FA.signInWithGoogle({skipNativeAuth:true,useCredentialManager:false})}}catch(e){const m=String(e&&(e.message||e.code)||'');throw new Error(/cancel|iptal|12501|16:/i.test(m)?'GCANCEL':'GFAIL:'+m.slice(0,60))}
   const t=r&&r.credential&&r.credential.idToken;if(!t)throw new Error('GFAIL:token yok');return t},
  idp(t){return this.auth('signInWithIdp',{postBody:'id_token='+encodeURIComponent(t)+'&providerId=google.com',requestUri:'http://localhost',returnIdpCredential:true,returnSecureToken:true})},
  async fbToken(){const FA=this.gPlug();if(!FA||!FA.signInWithFacebook)throw new Error('NOGOOGLE');let r;try{r=await FA.signInWithFacebook({skipNativeAuth:true})}catch(e){const m=String(e&&(e.message||e.code)||'');throw new Error(/cancel|iptal/i.test(m)?'GCANCEL':'FBFAIL:'+m.slice(0,60))}const t=r&&r.credential&&r.credential.accessToken;if(!t)throw new Error('FBFAIL:token yok');return t},
@@ -2880,7 +2880,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.05',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.06',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
