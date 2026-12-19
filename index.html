@@ -816,7 +816,9 @@ function pAtt(){const rg=P.buf.rage>0?(P.buf.rageM||1.3):1;return{atk:S.atk*rg,m
 function pDef(){return{def:S.def,mdef:S.mdef,block:S.block,dodge:S.dodge,pvpdef:S.pvpdef}}
 function xpNeed(l){return Math.floor(50*Math.pow(l,1.9)+20*l)}
 function xpCurve(l){return l<=15?1:Math.max(.5,1-(l-15)*.008)}
-function lvNeed(l){const a=Math.min(l,200);return Math.floor(xpNeed(l)*(a>100?1+(a-100)*.025:1)*(a>40?1+(a-40)*.006:1))}
+/* 6.21 seviye eğrisi: 1-100 hızlı, 100-200 zorlaşır, 200-300 uzun yol (K = kendi seviyendeki canavardan gereken yaklaşık av) */
+function lvK(l){if(l<=100)return 10+.4*l;if(l<=200)return 50+750*Math.pow((l-100)/100,1.25);return 800+1200*Math.pow(Math.min(1,(l-200)/100),1.15)}
+function lvNeed(l){return Math.floor(xpNeed(l)*lvK(l)*1.25/(25+.6*l))}
 const mNeed=()=>Math.floor(xpNeed(MAXLV)*4.5*(1+(P.mlv||0)*.05));
 let SKM=1,SKL=1,SKX=false;const skLvOf=sk=>{const i=SKILLS[P.cls].indexOf(sk);return i<0?1:P.sk.a[i]};
 const skCost=sk=>Math.round(sk.sp*(1+P.lv/50));
@@ -1190,7 +1192,7 @@ function pickup(d){if(d.k==='item'){if(P.bag.length>=BAG&&!(asellLv()>d.it.r)){i
  else if(d.k==='egg'){P.eggs+=d.a;toast('Pet Yumurtası buldun! Pet Bakıcısı\'nda çatlat.',true,'#ffb35c');SFX.item(4)}
  else{P.shards+=d.a;toast('+'+d.a+' Ruh Parçası');SFX.item(1)}return true}
 function gainXp(n){{const bp=xpBoostPct();if(bp)n=Math.round(n*(1+bp/100))}CW.xg=(CW.xg||0)+n;if(P.lv>=MAXLV){P.mxp=(P.mxp||0)+n;addText(P.x,P.y-64,'+'+fmt(n)+' UP','#ffcf4a',12);while(P.mxp>=mNeed()){P.mxp-=mNeed();P.mlv=(P.mlv||0)+1;P.pts+=2;toast('Usta Seviyesi '+P.mlv+'! +2 statü puanı',true,'#ffcf4a');burst(P.x,P.y,'#ffcf4a',28);SFX.lvl()}return}P.xp+=n;addText(P.x,P.y-64,'+'+fmt(n)+' TP','#9be36a',12);let up=false;
- while(P.lv<MAXLV&&P.xp>=lvNeed(P.lv)){P.xp-=lvNeed(P.lv);P.lv++;P.pts+=3;up=true;recalc();P.hp=maxHp();P.mp=maxMp();lvShow(P.lv);try{demoLevelUp(P.lv)}catch(e){}if(P.lv===SPK.lv)setTimeout(spkOffer,6000);if(P.lv===10||P.lv===30||P.lv%20===0)lvoMake();FX.push({k:'ring',x:P.x,y:P.y,r0:10,r1:90,t:.6,max:.6,col:'#ffd86b'});burst(P.x,P.y,'#ffd86b',24);
+ while(P.lv<MAXLV&&P.xp>=lvNeed(P.lv)){P.xp-=lvNeed(P.lv);P.lv++;P.pts+=3;up=true;recalc();P.hp=maxHp();P.mp=maxMp();lvShow(P.lv);try{demoLevelUp(P.lv)}catch(e){}if(P.lv===100||P.lv===200)setTimeout(()=>toast(P.lv===100?'⚔️ Lv 100! Buradan sonra yol zorlaşıyor: canavarlar daha çok tecrübe ister, zindanlar ve tılsımlar daha değerli.':'🔥 Lv 200! Son yüz seviye efsanelerin yolu: her seviye gerçek bir başarı.',true,'#ffb35c'),2500);if(P.lv===SPK.lv)setTimeout(spkOffer,6000);if(P.lv===10||P.lv===30||P.lv%20===0)lvoMake();FX.push({k:'ring',x:P.x,y:P.y,r0:10,r1:90,t:.6,max:.6,col:'#ffd86b'});burst(P.x,P.y,'#ffd86b',24);
   const mi=MAPS.findIndex((M,i)=>i>0&&mapUnlock(i)===P.lv);if(mi>0){P.rlm=P.rlm||0;const ge=mi>P.rlm?25:0;if(ge){P.rlm=mi;P.melmas=(P.melmas|0)+ge}setTimeout(()=>toast('Yeni diyar açıldı: '+MAPS[mi].n+'!'+(ge?' +💜 '+ge:'')+' Köydeki Işınlanma Kapısı\'nı kullan.',true,'#c79bff'),900)}
   for(const sk of SKILLS[P.cls])if(sk.lv===P.lv)setTimeout(()=>toast('Yeni beceri: '+sk.n,true,'#9fd3ff'),1400)}
  if(P.lv>=MAXLV)P.xp=0;if(up){SFX.lvl();vib(80);layoutSkills()}}
@@ -2894,7 +2896,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.20',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.21',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
