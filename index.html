@@ -3223,7 +3223,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.44',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.45',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -4702,7 +4702,7 @@ function bestEquip(){if(!P)return;const p0=powerOf(P);let changed=0;
  for(let pass=0;pass<2;pass++)for(const sl of SLOTS){let best=-1,bp=powerOf(P);const cur=P.eq[sl];
   for(let i=0;i<P.bag.length;i++){const it=P.bag[i];if(!it||it.s!==sl||!canEquip(it))continue;P.eq[sl]=it;const v=powerOf(P);if(v>bp+.5){bp=v;best=i}}
   P.eq[sl]=cur;if(best>=0){const it=P.bag[best];P.bag.splice(best,1);if(cur)P.bag.push(cur);P.eq[sl]=it;changed++}}
- recalc();sel=null;const p1=powerOf(P);if(changed){save();SFX.item(3);burst(P.x,P.y,'#ffd86b',18,true);toast('⚡ '+changed+' eşya değişti · Savaş Gücü '+fmt(Math.round(p0))+' → '+fmt(Math.round(p1)),true,'#7cf07c')}else toast('Zaten en iyi eşyalar üstünde ✓',false,'#7cf07c');openBag()}
+ recalc();sel=null;const p1=powerOf(P);let msg;if(changed){save();SFX.item(3);burst(P.x,P.y,'#ffd86b',18,true);msg='<span class="up">⚡ '+changed+' eşya değişti · Savaş Gücü '+fmt(Math.round(p0))+' → '+fmt(Math.round(p1))+'</span>'}else{SFX.click();msg='<span class="up">✓ Üstündekiler zaten en iyisi.</span> <span class="dim">Çantadaki eşyalar takılı olanlardan daha az Savaş Gücü veriyor'+(P.bag.some(it=>it&&!canEquip(it))?' ya da seviyen/sınıfın yetmiyor':'')+'.</span>'}openBag();try{const b=document.querySelector('#mb .btns');if(b){const d=document.createElement('p');d.className='res';d.style.cssText='margin:4px 0;font-size:12.5px;text-align:center';d.innerHTML=msg;b.parentNode.insertBefore(d,b)}}catch(e){}}
 function equip(i){const it=P.bag[i];if(!it||!canEquip(it))return;const old=P.eq[it.s];P.eq[it.s]=it;P.bag.splice(i,1);if(old)P.bag.push(old);recalc();sel=null;SFX.click();save();openBag()}
 function unequip(s){if(!P.eq[s]||P.bag.length>=BAG)return;P.bag.push(P.eq[s]);P.eq[s]=null;recalc();sel=null;save();openBag()}
 function sellItem(i){const it=P.bag[i];if(!it)return;P.gold+=sellPrice(it);P.bag.splice(i,1);sel=null;SFX.coin();save();openBag()}
