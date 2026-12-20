@@ -3223,7 +3223,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.41',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.42',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -3736,7 +3736,7 @@ let bgAt=0,bgT=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){bgAt=Date.now();try{if(running&&P){save();if(CLOUD.user)CLOUD.pushNow()}}catch(e){}clearTimeout(bgT);bgT=setTimeout(()=>{if(document.hidden){try{SOC.stop()}catch(e){}}},30000)}
  else{clearTimeout(bgT);if(bgAt&&Date.now()-bgAt>25000){bgAt=0;try{if(running)sessionStorage.setItem('ed_resume','1')}catch(e){}try{document.body.style.opacity='0'}catch(e){}location.reload();return}bgAt=0;try{resumeFix()}catch(e){}}});
 /* v6.34: kısa arka plandan dönüş — kare zamanlayıcıları sıfırla, tuval ve GPU önbelleklerini tazele, kaliteyi düşürme */
-var RESUMEAT=0;var resumeFix=function(){RESUMEAT=performance.now();last=0;PACE.t=0;PACE.a=0;GFX.acc=GFX.n=GFX.ct=0;GFX.slow=GFX.ok=GFX.gpub=0;GFX.macc=GFX.mn=GFX.mct=0;GFX.mslow=0;GFX.cool=Math.max(GFX.cool||0,8);
+var RESUMEAT=0;var resumeFix=function(){RESUMEAT=performance.now();try{LASTIN=performance.now()}catch(e){}last=0;PACE.t=0;PACE.a=0;GFX.acc=GFX.n=GFX.ct=0;GFX.slow=GFX.ok=GFX.gpub=0;GFX.macc=GFX.mn=GFX.mct=0;GFX.mslow=0;GFX.cool=Math.max(GFX.cool||0,8);
  /* v6.40: her şeyi birden silmek dönüşte toplu yeniden çizim takılması yapıyordu; önce sadece sayaçlar sıfırlanır, 2,5 sn içinde kareler gerçekten yavaşsa önbellek tazelenir */
  try{if(running&&ownerC()&&!PREC.on){precStart(25);precEv('resume')}}catch(e){}
  const f0=GFX.fc;setTimeout(()=>{if(document.hidden||!running)return;const fps=(GFX.fc-f0)/2.5;try{precEv('resume-fps',Math.round(fps))}catch(e){}if(fps<40){GPUF.t=0;try{gpuFlush('resume')}catch(e){}try{MBGK=''}catch(e){}try{resize()}catch(e){}}},2500)}
