@@ -3401,6 +3401,9 @@ const FUN=[['kayit','Yeni karakter'],['k3','İlk 3 canavar'],['g1','İlk görev 
 function funOk(k){const n=/^lv(\d+)$/.exec(k);if(n)return P.lv>=+n[1];const g=dayNo()-(P.cdy|0);switch(k){case'kayit':return true;case'k3':return(P.kills|0)>=3;case'g1':return(P.quest|0)>0;case'arena':return!!(P.arena&&((P.arena.w|0)+(P.arena.l|0))>0);case'zindan':return(P.dgc|0)>0;case'iap':return!!P.fpg;case'd1':return g>=1;case'd3':return g>=3;case'd7':return g>=7}return false}
 function funTick(){try{if(!P||!running||!CLOUD.user||P.tamp)return;if(P.cdy==null){P.cdy=(P.lv<=2&&(P.kills|0)<5)?dayNo():-1;save()}if(P.cdy<0)return;const F=P.fun||(P.fun={});for(const[k]of FUN){if(F[k]||!funOk(k))continue;F[k]=1;RT.put('tel/fun/'+P.cdy+'/'+k+'/'+CLOUD.user.uid,1).catch(()=>{delete F[k]})}}catch(e){}}
 setInterval(funTick,15000);
+/* v6.59: sunucu ekonomi denetimi — 5 dakikada bir seviye/altın/mor elmas/av sayısı sunucuya bildirilir; imkânsız artışları sunucu kendisi işaretler */
+const RAPC={t:0};async function rapSend(){try{if(!P||!running||!CLOUD.user||ownerC()||Date.now()-RAPC.t<240000)return;RAPC.t=Date.now();const tok=await CLOUD.token();await fetch(BAN_HTTP+'/rapor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tok,sl:slot,n:P.name,v:VER,lv:P.lv|0,g:Math.floor(P.gold||0),m:P.melmas|0,k:P.kills|0})})}catch(e){}}
+setInterval(rapSend,60000);document.addEventListener('visibilitychange',()=>{if(document.hidden){RAPC.t=0;rapSend()}});
 async function openFunnel(days){if(!ownerC())return;days=days||7;openModal('📊 Oyuncu hunisi','<p class="dim">Yükleniyor…</p>','adm');const today=dayNo(),cnt={},per=[];
  try{for(let i=0;i<days;i++){const c=today-i,d=await RT.get('tel/fun/'+c).catch(()=>null)||{},row={c,k:0,d1:0};for(const[k]of FUN){const n=d[k]?Object.keys(d[k]).length:0;cnt[k]=(cnt[k]||0)+n}row.k=d.kayit?Object.keys(d.kayit).length:0;row.d1=d.d1?Object.keys(d.d1).length:0;row.l10=d.lv10?Object.keys(d.lv10).length:0;per.push(row)}}catch(e){}
  const base=Math.max(1,cnt.kayit||0),dt=c=>new Date(c*864e5+864e5/2).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});
@@ -3435,7 +3438,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.58',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.59',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
