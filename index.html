@@ -3223,7 +3223,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.40',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.41',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -4989,7 +4989,7 @@ setInterval(()=>{const sec=(performance.now()-t0)/1000,fps=n/sec;reset();
  try{if(Date.now()-(+localStorage.getItem('ed_fix')||0)<300000)return;localStorage.setItem('ed_fix',Date.now());sessionStorage.setItem('ed_resume','1')}catch(e){return}
  low=0;try{precStop()}catch(x){}toast('Takılma algılandı, oyun yenileniyor…',true,'#ffd86b');try{save();CLOUD.pushNow()}catch(e){}
  setTimeout(()=>{try{save()}catch(e){}location.reload()},1200)},3000);
-try{if(sessionStorage.getItem('ed_resume')){sessionStorage.removeItem('ed_resume');setTimeout(()=>{const b=document.querySelector('[data-m="play"]');if(b&&!running)b.click()},2500)}}catch(e){}})();
+try{if(sessionStorage.getItem('ed_resume')){sessionStorage.removeItem('ed_resume');setTimeout(()=>{const b=document.querySelector('[data-m="play"]');if(b&&!running)b.click();setTimeout(()=>{try{if(running&&ownerC()&&!PREC.on){precStart(25);precEv('reload-resume')}}catch(e){}},1500)},2500)}}catch(e){}})();
 /* kasma göstergesi: ekrana 3 parmakla dokununca açılır/kapanır */
 (function(){let el=null,iv=0,raf=0,prev=0,max=0,n=0,t0=0,rc=0,busy=0,paint=0,worst=0,who='-',ob=null;
 function watch(){try{ob=new PerformanceObserver(l=>{for(const x of l.getEntries()){busy+=x.blockingDuration||0;if(x.renderStart)paint=Math.max(paint,x.startTime+x.duration-x.renderStart);for(const c of x.scripts||[])if(c.duration>worst){worst=c.duration;who=(c.sourceFunctionName||c.invoker||'?').slice(0,40)}}});ob.observe({type:'long-animation-frame'})}catch(e){ob=null}}
@@ -5020,7 +5020,7 @@ function precStop(){if(!PREC.on)return;PREC.on=false;try{if(PREC.ob)PREC.ob.disc
   spk:spk.slice(0,40).map(f=>({t:f[0],dt:f[1],js:f[2],u:f[3],r:f[4],h:f[5],e:f[6],pt:f[7],gc:f[8],s:f[9].join(' '),b:f[10]+'/'+f[11],ev:evAround(f[0],f[1]).slice(0,10).join(' ')})),lo:PREC.lo.slice(0,60),
   hist:[0,12,18,25,34,50,80,1e9].slice(0,-1).map((a,i,ar)=>dts.filter(x=>x>=a&&x<[12,18,25,34,50,80,1e9][i]).length)};
  const msg='Kayıt bitti: '+F.length+' kare, ortanca '+rep.dt.p50+' ms, takılma '+spk.length+' (en uzun '+rep.dt.max+' ms)';
- try{const k=new Date().toISOString().replace(/[-:T]/g,'').slice(0,12);if(SOC.on&&SOC.me)RT.put('perf/'+SOC.me+'/'+k,rep).then(()=>toast(msg+' · gönderildi ✓',true,'#7cf07c')).catch(e=>toast(msg+' · gönderilemedi ('+String(e.message||e).slice(0,30)+')',true,'#ff8a6a'));else toast(msg+' · (çevrimdışı, gönderilmedi)',true,'#ffb35c')}catch(e){}
+ try{const k=new Date().toISOString().replace(/[-:T]/g,'').slice(0,12);const me=SOC.me||(CLOUD.user&&CLOUD.user.uid);if(me)RT.put('perf/'+me+'/'+k,rep).then(()=>toast(msg+' · gönderildi ✓',true,'#7cf07c')).catch(e=>toast(msg+' · gönderilemedi ('+String(e.message||e).slice(0,30)+')',true,'#ff8a6a'));else toast(msg+' · (çevrimdışı, gönderilmedi)',true,'#ffb35c')}catch(e){}
  try{localStorage.setItem('ejder_perf',JSON.stringify(rep).slice(0,200000))}catch(e){}}
 requestAnimationFrame(loop);
 
