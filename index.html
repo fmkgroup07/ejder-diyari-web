@@ -1557,7 +1557,7 @@ const HBUD={f:-1,n:0};
 function drawHero(x,y,face,o,ch){o=o||{};if(o.flat||(ctx===MAINCTX&&GFX.q===0&&ch!==P&&!o.oc)){drawHeroRaw(x,y,face,o,ch);return}
  const tr=ctx.getTransform(),ts=Math.hypot(tr.a,tr.b)||1,S=(o.scale||1),R=o.oc?Math.min(GFX.q===2?2.6:GFX.q===1?2.2:1.8,S*ts):Math.min(6,S*ts),BW=84,BH=78,OX=40,OY=46,pw=Math.ceil(BW*R),ph=Math.ceil(BH*R);
  if(pw*ph>1.2e6){drawHeroRaw(x,y,face,o,ch);return}
- if(o.oc&&ctx===MAINCTX){const C=o.oc._hc||(o.oc._hc={c:null,t:-1e9,k:''}),now=performance.now(),dir=Math.cos(face)>=-.05?1:-1,sw=o.swing>0?1:0,k=R.toFixed(2)+'|'+dir+'|'+sw,mv=!!(o.oc.moving||sw),iv=(GFX.q===2?90:GFX.q===1?120:160)*(mv?1:8);if(HBUD.f!==GFX.fc){HBUD.f=GFX.fc;HBUD.n=0}const force=!C.c||C.k!==k,due=now-C.t>=iv&&HBUD.n<(GFX.q===2?2:1);
+ if(o.oc&&ctx===MAINCTX){const C=o.oc._hc||(o.oc._hc={c:null,t:-1e9,k:''}),now=performance.now(),dir=Math.cos(face)>=-.05?1:-1,sw=o.swing>0?1:0,k=R.toFixed(2)+'|'+dir+'|'+sw,mv=!!(o.oc.moving||sw),iv=(GFX.q===2?90:GFX.q===1?120:160)*(mv?1:8);if(HBUD.f!==GFX.fc){HBUD.f=GFX.fc;HBUD.n=0}const lim=GFX.q===2?2:1,force=(!C.c||C.k!==k)&&HBUD.n<lim,due=now-C.t>=iv&&HBUD.n<lim;if(!C.c&&!force)return;
   const d=Math.max(.7,S*.75),pad=Math.ceil(d*R/S)+1;
   if(force||due){HBUD.n++;C.t=now;C.k=k;const cw=pw+pad*2,chh=ph+pad*2;if(!C.c)C.c=document.createElement('canvas');const cc=C.c;if(cc.width!==cw||cc.height!==chh){cc.width=cw;cc.height=chh}
    if(!HOFF.c){HOFF.c=document.createElement('canvas');HOFF.t=document.createElement('canvas')}const c=HOFF.c,t=HOFF.t;if(c.width<pw||c.height<ph){c.width=t.width=Math.max(c.width,pw);c.height=t.height=Math.max(c.height,ph)}
@@ -2426,7 +2426,7 @@ function gpuFlush(why){precEv('gpu');const now=performance.now();if(now-GPUF.t<9
  try{console.log('gpuFlush',why,GPUF.n)}catch(e){}return true}
 /* v6.27: canavar kareleri (yürüme + vurulma) boş anlarda önceden hazırlanır; dövüşte yeni çizim yapılıp takılma olmaz */
 const WARM={f:-1,i:0,done:new Set()};
-function sprWarm(){if(!E.length||ctx!==MAINCTX||WARM.f===GFX.fc)return;WARM.f=GFX.fc;if(GFX.last&&GFX.last.ms>7)return;
+function sprWarm(){if(!E.length||ctx!==MAINCTX||GFX.fc-WARM.f<8)return;WARM.f=GFX.fc;if(GFX.last&&GFX.last.ms>6)return;
  for(let k=0;k<Math.min(E.length,6);k++){const e=E[(WARM.i++)%E.length];if(!e||e.dead||e.stone||MONH[e.k]||SVFLY.has(svKind(e)))continue;const dk=e.k+'|'+e.r+'|'+(e.boss?1:0)+'|'+GFX.q;if(WARM.done.has(dk))continue;
   const n0=SPC.size,f=Object.assign({},e);ctx.save();ctx.globalAlpha=0;
   try{for(let hk=0;hk<2;hk++)for(let fr=0;fr<8;fr++){f.walk=(fr+.5)/11;f.hurtT=hk;sideSprite(f,e.x,e.y,e.r,0);if(SPC.size!==n0){ctx.restore();return}}}finally{}
@@ -2605,7 +2605,10 @@ function drawWMap(){const c=$('wmc');if(!c||curModal!=='map')return;const m=c.ge
  for(const u in ONL){const v=ONL[u];if(v.m!==P.map||(WP&&WP.others[u]))continue;m.fillStyle=FR.isF(u)?'#7cf07c':'#ffffff';m.beginPath();m.arc(v.x*s,v.y*s,6,0,6.28);m.fill();m.font='700 18px Inter,sans-serif';lab(String(v.n||'').slice(0,12)+' · '+(v.lv|0),v.x*s,v.y*s-10,'#e8f0ff')}
  m.fillStyle='#fff';m.strokeStyle='#000';m.lineWidth=3;m.beginPath();m.arc(P.x*s,P.y*s,9,0,6.28);m.fill();m.stroke();m.strokeStyle='#ffd86b';m.lineWidth=2;m.beginPath();m.arc(P.x*s,P.y*s,15+Math.sin(time*5)*3,0,6.28);m.stroke();
  m.restore();requestAnimationFrame(()=>{if(curModal==='map')setTimeout(drawWMap,250)})}
-function drawMini(){const s=220/(B1-B0);mc.imageSmoothingEnabled=true;mc.drawImage(G,B0/GS,B0/GS,(B1-B0)/GS,(B1-B0)/GS,0,0,220,220);mc.save();mc.translate(-B0*s,-B0*s);
+/* v6.31: mini harita zemini harita başına bir kez küçültülür (her 0,3 sn'de 3,4 MP'lik dünya görüntüsü yeniden küçültülüp GPU'yu tıkıyordu) */
+let MBG=null,MBGK='';
+function miniBg(){const k=builtMap+'|'+B0+'|'+B1+'|'+(G&&G.width)+'|'+(G&&G.height);if(MBGK!==k||!MBG){MBGK=k;const c=document.createElement('canvas');c.width=c.height=220;const x=c.getContext('2d');x.imageSmoothingEnabled=true;try{x.drawImage(G,B0/GS,B0/GS,(B1-B0)/GS,(B1-B0)/GS,0,0,220,220)}catch(e){}const old=MBG;MBG=c;cvFree(old);toBmp(c,bm=>{if(MBG!==c)return false;MBG=bm;return true})}return MBG}
+function drawMini(){const s=220/(B1-B0);mc.drawImage(miniBg(),0,0,220,220);mc.save();mc.translate(-B0*s,-B0*s);
  for(const e of E){if(e.dead)continue;if(e.boss){mc.fillStyle='#ff3a2a';mc.fillRect(e.x*s-5,e.y*s-5,10,10)}else if(e.mb){mc.fillStyle='#ffa03a';mc.fillRect(e.x*s-4,e.y*s-4,8,8)}else if(e.stone){mc.fillStyle='#d6a8ff';mc.fillRect(e.x*s-3,e.y*s-3,6,6)}else if(dist(e,P)<800){mc.fillStyle='rgba(255,80,60,.8)';mc.fillRect(e.x*s-1.5,e.y*s-1.5,3,3)}}
  for(const d of DROPS)if(d.k==='item'&&d.it.r>=2){mc.fillStyle=rcol(d.it.r);{const z=d.it.r>=6?3.5:2;mc.fillRect(d.x*s-z,d.y*s-z,z*2,z*2)}}
  if(WP&&!HALL&&!ARENA)for(const u in WP.others){const o=WP.others[u],pm=SOC.party&&SOC.party.m&&SOC.party.m[u];mc.fillStyle=pm?'#5ad8ff':FR.isF(u)?'#7cf07c':'#ffffff';mc.beginPath();mc.arc(o.x*s,o.y*s,pm?4:3,0,6.28);mc.fill()}
@@ -3194,7 +3197,7 @@ function bubble(uid,x,y){const b=SOC.bubbles[uid];if(!b)return;if(Date.now()>b.u
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.30',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.31',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -4823,7 +4826,7 @@ let last=0,LASTIN=performance.now();const PACE={t:0,a:0};var MODN=-1;addEventLis
 function loop(t){requestAnimationFrame(loop);let cap=+SET.fps||0;if(COOL&&COOL.on&&(!cap||cap>60))cap=60;if(running&&!paused&&!AUTO.on&&performance.now()-LASTIN>20000&&!(P&&P.moving))cap=Math.min(cap||60,30);if(SET.eco)cap=cap?Math.min(cap,30):30;if(!running)cap=Math.min(cap||60,SET.eco?15:30);else if(paused&&MODN<0)cap=Math.min(cap||60,SET.eco?20:30);GFX.capNow=cap;if(cap){const iv=1000/cap,e=t-(PACE.t||t);PACE.t=t;PACE.a+=e;if(PACE.a<iv-Math.min(4,iv*.3))return;PACE.a=Math.min(iv,Math.max(0,PACE.a-iv))}else{PACE.t=t;PACE.a=0}const dt=Math.min(.05,(t-last)/1000||0);last=t;GFX.fc=(GFX.fc||0)+1;const t0=performance.now();
  const tU0=performance.now();if(running){{if(HSTOP>0)HSTOP-=dt;else{if(SLOWT>0)SLOWT-=dt;update(SLOWT>0?dt*.35:dt)}}}else if(P){time+=dt;demoA+=dt*.05;P.x=CX+Math.cos(demoA)*900;P.y=CY+Math.sin(demoA)*700}
  const tR0=performance.now();updFx(dt);render();const tR1=performance.now();gfxFrame(dt,tR1-t0);
- if(running){hudT-=dt;if(hudT<=0){hudT=.15;hud();tutTick();precEv('hud')}miniT-=dt;if(miniT<=0){miniT=.3;drawMini();precEv('mini')}}if(PREC.on)precFrame(dt*1000,performance.now()-t0,tR0-tU0,tR1-tR0,performance.now()-tR1)}
+ if(running){hudT-=dt;if(hudT<=0){hudT=.15;hud();tutTick();precEv('hud')}miniT-=dt;if(miniT<=0){miniT=.5;drawMini();precEv('mini')}}if(PREC.on)precFrame(dt*1000,performance.now()-t0,tR0-tU0,tR1-tR0,performance.now()-tR1)}
 /* ekran takılırsa kendini toparlar: önce tuvali yeniler, düzelmezse kaydedip oyuna geri açar */
 (function(){let n=0,t0=performance.now(),peak=0,low=0;
 (function c(){n++;requestAnimationFrame(c)})();
