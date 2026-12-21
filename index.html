@@ -1265,7 +1265,7 @@ function dropLoot0(e){try{if(!e.clone&&!e.remote)matGain(e)}catch(_){}const g=rn
  {const gc=e.boss?1:e.mb?.5:e.stone?.35:.012;if(Math.random()<gc)DROPS.push({x:e.x+rnd(-34,34),y:e.y+rnd(22,38),k:'gem',g:rollGem(e.lv,e.boss||e.mb),t:120});if(e.boss&&Math.random()<.5)DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'gem',g:rollGem(e.lv,true),t:120})}
  const eggC=e.boss?1:e.mb?.25:e.stone?.02:0;if(Math.random()<eggC)DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'egg',a:1,t:120});
  const t=e.tier;
- const lk=(P.charm>gNow()?1.5:1)*(wev().drop||1)*(elixOn('drop')?1.3:1);
+ const lk=(P.charm>gNow()?1.5:1)*(wev().drop||1)*(elixOn('drop')?1.3:1)*(FRN.on?1.1:1);
  if(e.boss){for(let i=0;i<4+(lk>1?1:0);i++)dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([0,6,24,38,25,7,.6]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)))}
  else if(e.stone){dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([0,42,36,17,4.7,.3,.04]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)));if(Math.random()<.3*lk)dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([50,35,12,3,0,0]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)))}
  else if(e.mb||e.elite){dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([12,34,30,17,6,1,.1]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)));if(Math.random()<.5*lk)dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([50,35,12,3,0,0]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)))}
@@ -3532,7 +3532,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.76',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.77',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -4483,8 +4483,8 @@ const XCH={x1:{n:'Tecrübe Tılsımı',d:3600e3,m:.5,c:25,t:'1 saat · +%50 tecr
 function xchOn(){return P&&P.xch&&P.xch.u>gNow()?P.xch.m:0}
 function xchBuy(k){const x=XCH[k];if(!x)return;if((P.elmas|0)<x.c)return openEvents('<span class="dn">Elmasın yetmiyor.</span>','elmas');elPay(x.c,()=>{const a=xchOn();P.xch={m:Math.max(a,x.m),u:Math.max(gNow(),(P.xch&&P.xch.u)||0)+x.d};SFX.item(5);burst(P.x,P.y,'#9fd3ff',30,true);save();toast('✨ '+x.n+' aktif! +%'+Math.round(P.xch.m*100)+' tecrübe',true,'#9fd3ff');openEvents(null,'kamp')})}
 const FRN={on:false,t:0};/* v6.36: birlikte avlanma — yakındaki arkadaş, takım arkadaşı ya da ittifak üyesi başına tecrübe bonusu (1 kişi %10, 2 kişi %15, 3+ kişi %20) */
-function frNear(){if(Date.now()-FRN.t<2000)return FRN.n|0;FRN.t=Date.now();let n=0;try{const pa=SOC.party&&SOC.party.m,gt=SOC.guild&&SOC.guild.t;if(WP&&P&&!P.dead)for(const u in WP.others){const o=WP.others[u],id=o.uid||u;if(!(FR.isF(id)||(pa&&pa[id])||(gt&&o.g&&o.g===String(gt).slice(0,4))))continue;if((o.m==null||o.m===P.map)&&Math.hypot(o.x-P.x,o.y-P.y)<700)n++}}catch(e){}n=Math.min(3,n);if(n>(FRN.n|0))toast('🤝 Birlikte avlanıyorsun ('+n+' dost yakında): +%'+frPct(n)+' tecrübe',false,'#7cf07c');FRN.n=n;FRN.on=n>0;return n}
-const frPct=n=>n>0?5+5*Math.min(3,n):0;
+function frNear(){if(Date.now()-FRN.t<2000)return FRN.n|0;FRN.t=Date.now();let n=0;try{const pa=SOC.party&&SOC.party.m,gt=SOC.guild&&SOC.guild.t;if(WP&&P&&!P.dead)for(const u in WP.others){const o=WP.others[u],id=o.uid||u;if(!(FR.isF(id)||(pa&&pa[id])||(gt&&o.g&&o.g===String(gt).slice(0,4))))continue;if((o.m==null||o.m===P.map)&&Math.hypot(o.x-P.x,o.y-P.y)<700)n++}}catch(e){}n=Math.min(3,n);if(n>(FRN.n|0))toast('🤝 Birlikte avlanıyorsun ('+n+' dost yakında): +%'+frPct(n)+' tecrübe, +%10 eşya düşme',false,'#7cf07c');FRN.n=n;FRN.on=n>0;return n}
+const frPct=n=>n>0?10+5*Math.min(3,n):0;
 function xpBoostPct(){return Math.round(((P&&P.adb&&P.adb.u>gNow())?50:0)+xchOn()*100+frPct(frNear())+(elixOn('xp')?25:0))}
 function frGs(){const w=wkNo();if(!P.fgs||P.fgs.w!==w)P.fgs={w,l:[]};return P.fgs}
 async function frGift(u,n){if(!SOC.on||!u)return;const g=frGs();if(g.l.includes(u))return toast('Bu hafta ona zaten hediye gönderdin');try{await RT.post('inbox/'+u,{k:'gift',f:SOC.me,n:P.name,ts:RT.TS});g.l.push(u);save();toast('🎁 '+(n||'Arkadaşına')+' haftalık hediye gönderildi',true,'#7cf07c');if(curModal==='social')openSocial()}catch(e){toast('Hediye gönderilemedi: '+errTxt(e))}}
