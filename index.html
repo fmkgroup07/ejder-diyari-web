@@ -565,6 +565,8 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 <script>
 {
 'use strict';
+/* v6.63: ekran dışı (belleğe çizilen) tuvaller hep işlemcide tutulur. Android'de küçük tuvaller CPU'da, büyükler GPU'da kalınca biri ötekine çizilirken GPU'dan geri okuma oluyor ve tek karede 50+ ms donma yapıyordu (performans kaydı: "ben" bölümü 55 ms). */
+try{const _gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){if(t==='2d'&&!o&&!this.isConnected&&!this._gpu)return _gc.call(this,t,{willReadFrequently:true});return _gc.call(this,t,o)}}catch(e){}
 /* güvenilir zaman: sunucu saati + monotonik sayaç; sunucu yoksa görülen en yüksek zaman */
 const TIME={srv:0,perf:0,ok:false,hw:0};try{TIME.hw=+localStorage.getItem('ejder_thw')||0}catch(e){}
 function gNow(){let t;if(TIME.ok)t=TIME.srv+(performance.now()-TIME.perf);else{t=Math.max(Date.now(),TIME.hw);try{if(P&&P.thw>t)t=P.thw}catch(e){}}
@@ -1614,7 +1616,7 @@ const HBUD={f:-1,n:0};
 function drawHero(x,y,face,o,ch){o=o||{};if(o.flat||(ctx===MAINCTX&&GFX.q===0&&ch!==P&&!o.oc)){drawHeroRaw(x,y,face,o,ch);return}
  const tr=ctx.getTransform(),ts=Math.hypot(tr.a,tr.b)||1,S=(o.scale||1),R=o.oc?Math.min(GFX.q===2?2.6:GFX.q===1?2.2:1.8,S*ts):Math.min(6,S*ts),BW=84,BH=78,OX=40,OY=46,pw=Math.ceil(BW*R),ph=Math.ceil(BH*R);
  if(pw*ph>1.2e6){drawHeroRaw(x,y,face,o,ch);return}
- if(o.oc&&ctx===MAINCTX){const C=o.oc._hc||(o.oc._hc={c:null,t:-1e9,k:''}),now=performance.now(),dir=Math.cos(face)>=-.05?1:-1,sw=o.swing>0?1:0,SF=!!o.self,k=R.toFixed(2)+'|'+dir+'|'+sw+(SF?'|'+(o.hurt?1:0):''),mv=!!(o.oc.moving||sw),iv=SF?(mv?33:250):(GFX.q===2?100:GFX.q===1?130:170)*(mv?1:8);if(HBUD.f!==GFX.fc){HBUD.f=GFX.fc;HBUD.n=0}const lim=GFX.q===2?2:1,ok=SF||HBUD.n<lim,force=(!C.c||C.k!==k)&&ok,due=now-C.t>=iv&&ok;if(!C.c&&!force)return;
+ if(o.oc&&ctx===MAINCTX){const C=o.oc._hc||(o.oc._hc={c:null,t:-1e9,k:''}),now=performance.now(),dir=Math.cos(face)>=-.05?1:-1,sw=o.swing>0?1:0,SF=!!o.self,k=R.toFixed(2)+'|'+dir+'|'+sw+(SF?'|'+(o.hurt?1:0):''),mv=!!(o.oc.moving||sw),iv=SF?(sw?33:mv?50:250):(GFX.q===2?100:GFX.q===1?130:170)*(mv?1:8);if(HBUD.f!==GFX.fc){HBUD.f=GFX.fc;HBUD.n=0}const lim=GFX.q===2?2:1,ok=SF||HBUD.n<lim,force=(!C.c||C.k!==k)&&ok,due=now-C.t>=iv&&ok;if(!C.c&&!force)return;
   const d=Math.max(.7,S*.75),pad=Math.ceil(d*R/S)+1;
   if(force||due){if(!SF)HBUD.n++;C.t=now;C.k=k;const cw=pw+pad*2,chh=ph+pad*2;if(!C.c)C.c=document.createElement('canvas');const cc=C.c;if(cc.width!==cw||cc.height!==chh){cc.width=cw;cc.height=chh}
    if(!HOFF.c){HOFF.c=document.createElement('canvas');HOFF.t=document.createElement('canvas')}const c=HOFF.c,t=HOFF.t;if(c.width<pw||c.height<ph){c.width=t.width=Math.max(c.width,pw);c.height=t.height=Math.max(c.height,ph)}
@@ -3472,7 +3474,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.62',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.63',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
