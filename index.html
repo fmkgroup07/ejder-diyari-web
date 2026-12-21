@@ -840,6 +840,7 @@ function calcStats(ch){const C=CLS[ch.cls],L=ch.lv,st=ch.st,s={};for(const k of 
  const pl=(ch.sk&&ch.sk.p)||[];PASS[ch.cls].forEach((ps,i)=>{const L=pl[i]|0;if(!L)return;if(ps.pct)s[ps.k]*=1+ps.pct*L/100;else s[ps.k]+=ps.add*L});
  s.crit=Math.min(75,s.crit);s.dodge=Math.min(40,s.dodge);s.block=Math.min(50,s.block);s.aspd=Math.min(150,s.aspd);s.cspd=Math.min(150,s.cspd);s.mspd=Math.min(80,s.mspd);
  if(ch.cls==='okcu'){s.atk*=1.03;s.matk*=1.03}
+ if(ch===P){if(elixOn('atk')){s.atk*=1.15;s.matk*=1.15}if(elixOn('def')){s.def*=1.2;s.mdef*=1.2}}
  for(const k of['hp','sp','atk','matk','def','mdef'])s[k]=Math.round(s[k]);if((ch.vip||0)>gNow()){s.xp+=10;s.gold+=10}return s}
 const Combat={
  /* A: saldıran {atk,matk,crit,critd,pen,mdmg,pvp}  D: savunan {def,mdef,block,dodge,pvpdef}
@@ -1256,7 +1257,7 @@ const PILC=['','','','200,140,255','255,215,0','255,70,60','255,140,230'];
 function dropAnn(it){try{if(!SOC.on||!SOC.me)return;const n=Date.now();if(n-(dropAnn.t||0)<60000)return;dropAnn.t=n;RT.post(SOC.chPath('w')+'/'+dayB(),{u:SOC.me,n:P.name,t:String(itemName(it)).slice(0,60),ts:RT.TS,l:P.lv,sys:'drop'}).catch(()=>{})}catch(e){}}
 function dropItem(x,y,it){const D={x:x+rnd(-26,26),y:y+rnd(-26,26),k:'item',it,t:150};DROPS.push(D);if(it.r>=5&&ENV.pill.length<6)ENV.pill.push({dr:D,t:40,c:PILC[Math.min(6,it.r)]});if(it.r>=6)dropAnn(it);if(it.r>=6){toast('🌈 LEGENDARY EŞYA DÜŞTÜ: '+itemName(it),true,'rainbow');SFX.item(6);vib(250);rainbowFx(x,y)}else{if(it.r>=3)toast(RAR[it.r].n+' eşya düştü: '+itemName(it),it.r>=5,RAR[it.r].c);if(it.r>=2)SFX.item(it.r)}}
 function dropLoot(e){ITSRC=e&&(e.boss||e.mb||e.dg)?'b':'';try{return dropLoot0(e)}finally{ITSRC=''}}
-function dropLoot0(e){const g=rndi(e.gold[0],e.gold[1]);DROPS.push({x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),k:'gold',a:g,t:60});
+function dropLoot0(e){try{if(!e.clone&&!e.remote)matGain(e)}catch(_){}const g=rndi(e.gold[0],e.gold[1]);DROPS.push({x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),k:'gold',a:g,t:60});
  if(Math.random()<(e.boss||e.mb?1:e.stone?.4:.07))DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'potH',a:e.boss?6:e.mb?3:1,t:60});
  if(Math.random()<(e.boss||e.mb?1:e.stone?.35:.05))DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'potM',a:e.boss?6:e.mb?3:1,t:60});
  let sh=0;if(e.stone)sh=1+(Math.random()<.4?1:0);else if(e.boss)sh=6;else if(e.mb)sh=1+(Math.random()<.3?1:0);else if(Math.random()<.015)sh=1;
@@ -1264,7 +1265,7 @@ function dropLoot0(e){const g=rndi(e.gold[0],e.gold[1]);DROPS.push({x:e.x+rnd(-1
  {const gc=e.boss?1:e.mb?.5:e.stone?.35:.012;if(Math.random()<gc)DROPS.push({x:e.x+rnd(-34,34),y:e.y+rnd(22,38),k:'gem',g:rollGem(e.lv,e.boss||e.mb),t:120});if(e.boss&&Math.random()<.5)DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'gem',g:rollGem(e.lv,true),t:120})}
  const eggC=e.boss?1:e.mb?.25:e.stone?.02:0;if(Math.random()<eggC)DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'egg',a:1,t:120});
  const t=e.tier;
- const lk=(P.charm>gNow()?1.5:1)*(wev().drop||1);
+ const lk=(P.charm>gNow()?1.5:1)*(wev().drop||1)*(elixOn('drop')?1.3:1);
  if(e.boss){for(let i=0;i<4+(lk>1?1:0);i++)dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([0,6,24,38,25,7,.6]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)))}
  else if(e.stone){dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([0,42,36,17,4.7,.3,.04]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)));if(Math.random()<.3*lk)dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([50,35,12,3,0,0]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)))}
  else if(e.mb||e.elite){dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([12,34,30,17,6,1,.1]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)));if(Math.random()<.5*lk)dropItem(e.x,e.y,mkItem(randSlot(),t,pickW([50,35,12,3,0,0]),randW(),dropLv(e.lv,e.boss?-4:-8,e.boss?2:3)))}
@@ -2766,7 +2767,7 @@ function hud(){{const h=gHour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60),t=(h>=
  $('hmap').textContent=CLS[P.cls].n+' · '+MAPS[P.map].n+(xpBoostPct()?' · ⚡+%'+xpBoostPct()+' TP':'');ownerTop();vipTick();isvNotify();$('goldt').textContent=shortN(P.gold,1e6);$('elt').textContent='💎'+shortN(P.elmas|0,1e5);{const me=$('melt'),mv=P.melmas|0;if(me._v!==mv){me._v=mv;me.innerHTML='<i class="mel"></i>'+shortN(mv,1e5)}}$('nPH').textContent=P.potH;$('nPM').textContent=P.potM;$('bAuto').classList.toggle('on',SET.auto);
  cdSet($('bPH'),P.potT,.7);cdSet($('bPM'),P.potT,.7);
  const sks=SKILLS[P.cls];for(let i=0;i<5;i++){const b=$('bS'+i),sk=sks[i];cdSet(b,P.cds[i],skCd(sk));const ns=P.lv>=sk.lv&&P.mp<skCost(sk);if(b._ns!==ns){b._ns=ns;b.classList.toggle('nosp',ns)}const rd=P.lv>=sk.lv&&!ns&&P.cds[i]<=0;if(b._rd!==rd){b._rd=rd;b.classList.toggle('rdy',rd)}}runBtn();
- $('bBag').classList.toggle('dot',P.newItem);upgTick();$('bStat').classList.toggle('dot',P.pts>0);$('bPet').classList.toggle('dot',P.eggs>0);
+ $('bBag').classList.toggle('dot',P.newItem);upgTick();{const ek=(elixOn('atk')?1:0)+''+(elixOn('def')?1:0);if(ek!==hud.ek){hud.ek=ek;recalc()}}$('bStat').classList.toggle('dot',P.pts>0);$('bPet').classList.toggle('dot',P.eggs>0);
  const[t,c]=qTrack(),qe=$('quest');qe.textContent=t;qe.className=c;{const se=$('squest'),sc=P.sq.cur,sq=sc&&SQBYID[sc.id];se.textContent=sq?'◆ '+(sc.n>=sq.n?sq.title+' · Ozan\'a dön':sqText(sq)+' ('+sc.n+'/'+sq.n+')'):'';se.className=sq&&sc.n>=sq.n?'done':''}
  let fx='';if(P.bl)fx+='<span class="fb">Kanama '+P.bl.t+'sn</span>';if(P.po)fx+='<span class="fp">Zehir '+P.po.t+'sn</span>';if(P.buf.wall>0)fx+='<span class="fg">Duvar '+Math.ceil(P.buf.wall)+'</span>';if(P.buf.shield>0)fx+='<span class="fg">Kalkan '+fmt(P.buf.shield)+'</span>';if(P.buf.rage>0)fx+='<span class="fr">Nara '+Math.ceil(P.buf.rage)+'</span>';if(P.buf.eagle>0)fx+='<span class="fr">Kartal '+Math.ceil(P.buf.eagle)+'</span>';
  const fe=$('fxs');if(fe.innerHTML!==fx)fe.innerHTML=fx}
@@ -3531,7 +3532,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.75',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.76',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -4484,7 +4485,7 @@ function xchBuy(k){const x=XCH[k];if(!x)return;if((P.elmas|0)<x.c)return openEve
 const FRN={on:false,t:0};/* v6.36: birlikte avlanma — yakındaki arkadaş, takım arkadaşı ya da ittifak üyesi başına tecrübe bonusu (1 kişi %10, 2 kişi %15, 3+ kişi %20) */
 function frNear(){if(Date.now()-FRN.t<2000)return FRN.n|0;FRN.t=Date.now();let n=0;try{const pa=SOC.party&&SOC.party.m,gt=SOC.guild&&SOC.guild.t;if(WP&&P&&!P.dead)for(const u in WP.others){const o=WP.others[u],id=o.uid||u;if(!(FR.isF(id)||(pa&&pa[id])||(gt&&o.g&&o.g===String(gt).slice(0,4))))continue;if((o.m==null||o.m===P.map)&&Math.hypot(o.x-P.x,o.y-P.y)<700)n++}}catch(e){}n=Math.min(3,n);if(n>(FRN.n|0))toast('🤝 Birlikte avlanıyorsun ('+n+' dost yakında): +%'+frPct(n)+' tecrübe',false,'#7cf07c');FRN.n=n;FRN.on=n>0;return n}
 const frPct=n=>n>0?5+5*Math.min(3,n):0;
-function xpBoostPct(){return Math.round(((P&&P.adb&&P.adb.u>gNow())?50:0)+xchOn()*100+frPct(frNear()))}
+function xpBoostPct(){return Math.round(((P&&P.adb&&P.adb.u>gNow())?50:0)+xchOn()*100+frPct(frNear())+(elixOn('xp')?25:0))}
 function frGs(){const w=wkNo();if(!P.fgs||P.fgs.w!==w)P.fgs={w,l:[]};return P.fgs}
 async function frGift(u,n){if(!SOC.on||!u)return;const g=frGs();if(g.l.includes(u))return toast('Bu hafta ona zaten hediye gönderdin');try{await RT.post('inbox/'+u,{k:'gift',f:SOC.me,n:P.name,ts:RT.TS});g.l.push(u);save();toast('🎁 '+(n||'Arkadaşına')+' haftalık hediye gönderildi',true,'#7cf07c');if(curModal==='social')openSocial()}catch(e){toast('Hediye gönderilemedi: '+errTxt(e))}}
 const ADBN=3;function adbState(){const d=dayNo();if(!P.adb||!(P.adb.d>=d))P.adb={d,n:0,u:(P.adb&&P.adb.u)||0};return P.adb}
@@ -4966,7 +4967,22 @@ const UPCH=[100,100,100,100,80,60,40,25,10,6,3,1.5],BURN=[0,0,0,20,30,40,50];
 const upChance=it=>Math.min(100,UPCH[it.p]+(useScroll&&P.scroll>0&&it.p>=4?20:0));
 const upCost=it=>Math.round(80*Math.pow(it.t+1,1.6)*(it.p+1)*(it.p+1));
 const upShards=it=>it.p>=4?it.p-3:0;
-function openSmith(){tutSet('d');let h='<p class="dim">Altın: '+fmt(P.gold)+' · Ruh Parçası: '+P.shards+' · Koruma Parşömeni: '+P.scroll+'</p><div class="tog"><span>Koruma Parşömeni kullan (+5 ve üstünde +%20 şans; Mor ve üstünde yanmayı da önler)</span><button class="btn sm" data-act="scr"'+(P.scroll<1?' disabled':'')+'>'+(useScroll&&P.scroll>0?'Açık':'Kapalı')+'</button></div>';
+/* v6.76: Simyacı — canavar malzemeleriyle iksir üretimi */
+const MATS={ot:{n:'Şifalı Ot',ic:'🌿'},pul:{n:'Canavar Pulu',ic:'🐚'},oz:{n:'Ruh Özü',ic:'🔮'}};
+const BREW=[{id:'guc',n:'Güç İksiri',ic:'🧪',d:'Saldırı ve büyü gücü +%15 · 30 dk',c:{ot:6,pul:3},g:1500,e:'atk'},
+ {id:'deri',n:'Demir Deri İksiri',ic:'🛡️',d:'Savunmalar +%20 · 30 dk',c:{ot:6,pul:3},g:1500,e:'def'},
+ {id:'avci',n:'Avcı İksiri',ic:'🏹',d:'Tecrübe kazancı +%25 · 30 dk',c:{ot:8,oz:2},g:2500,e:'xp'},
+ {id:'sans',n:'Şans İksiri',ic:'🍀',d:'Eşya düşme şansı +%30 · 30 dk',c:{pul:5,oz:2},g:2500,e:'drop'},
+ {id:'can',n:'10 Can İksiri',ic:'❤️',d:'Çantana 10 HP iksiri',c:{ot:4},g:0,f:()=>{P.potH+=10}},
+ {id:'mana',n:'10 SP İksiri',ic:'💙',d:'Çantana 10 SP iksiri',c:{ot:4},g:0,f:()=>{P.potM+=10}}];
+function mats(){if(!P.mats||typeof P.mats!=='object')P.mats={ot:0,pul:0,oz:0};return P.mats}
+function elixOn(k){const e=P&&P.elix&&P.elix[k];return e&&e>gNow()?1:0}
+function matGain(e){const m=mats(),add=(k,n)=>{if(n>0){m[k]=(m[k]|0)+n;addText(e.x+rnd(-14,14),e.y-e.r-30,'+'+n+' '+MATS[k].ic,'#b8f0a0',12)}};if(e.boss){add('ot',rndi(4,8));add('pul',rndi(3,6));add('oz',rndi(2,4))}else if(e.mb||e.elite){add('ot',rndi(1,3));add('pul',rndi(1,2));if(Math.random()<.4)add('oz',1)}else if(e.stone){add('pul',1);if(Math.random()<.3)add('oz',1)}else{if(Math.random()<.10)add('ot',1);if(Math.random()<.05)add('pul',1);if(Math.random()<.008)add('oz',1)}}
+function brew(id){const r=BREW.find(x=>x.id===id);if(!r)return;const m=mats();for(const k in r.c)if((m[k]|0)<r.c[k])return openBrew('<span class="dn">Malzemen yetmiyor.</span>');if(P.gold<r.g)return openBrew('<span class="dn">Altının yetmiyor.</span>');for(const k in r.c)m[k]-=r.c[k];P.gold-=r.g;if(r.e){P.elix=P.elix||{};P.elix[r.e]=Math.max(gNow(),P.elix[r.e]||0)+1800e3}if(r.f)r.f();recalc();SFX.item(4);burst(P.x,P.y,'#9be36a',18,true);save();openBrew('<span class="up">'+r.ic+' '+r.n+' hazır!'+(r.e?' Etkisi başladı.':'')+'</span>')}
+function openBrew(msg){const m=mats();const act=BREW.filter(r=>r.e&&elixOn(r.e)).map(r=>r.ic+' '+r.n+' '+Math.ceil((P.elix[r.e]-gNow())/6e4)+' dk');
+ let h='<p>Canavarlardan topladığın malzemelerle iksir kaynatırım. Etkiler süre olarak birikir.</p><div class="tshd">'+Object.keys(MATS).map(k=>'<span>'+MATS[k].ic+' '+MATS[k].n+': <b>'+(m[k]|0)+'</b></span>').join('')+'</div>'+(act.length?'<p class="up" style="font-size:12.5px;margin:6px 0">Aktif: '+act.join(' · ')+'</p>':'')+'<div class="tsg" style="margin-top:8px">'+BREW.map(r=>{const ok=Object.keys(r.c).every(k=>(m[k]|0)>=r.c[k])&&P.gold>=r.g;return'<div class="tsc"><div class="tsi">'+r.ic+'</div><div class="tst"><b>'+r.n+'</b><br><span class="dim">'+r.d+'</span><br><span style="font-size:11.5px">'+Object.keys(r.c).map(k=>'<span class="'+((m[k]|0)>=r.c[k]?'up':'dn')+'">'+MATS[k].ic+' '+r.c[k]+'</span>').join(' ')+(r.g?' · 🪙 '+fmt(r.g):'')+'</span></div><button class="btn sm'+(ok?' gold':'')+'" data-act="brew" data-k="'+r.id+'">Kaynat</button></div>'}).join('')+'</div><p class="dim" style="font-size:11.5px">🌿 Şifalı Ot her canavardan, 🐚 Canavar Pulu elit ve taşlardan, 🔮 Ruh Özü patronlardan daha sık düşer. Eşya birleştirme artık <b>Demirci</b>\'de.</p><p class="res">'+(msg||'')+'</p>';openModal('Simyacı',h,'simyaci')}
+let SMTAB='up';
+function openSmith(msg){tutSet('d');const tabs='<div class="hrtab"><button class="btn sm'+(SMTAB==='up'?' gold':'')+'" data-act="smtab" data-k="up">⚒️ Yükselt (+)</button><button class="btn sm'+(SMTAB==='comb'?' gold':'')+'" data-act="smtab" data-k="comb">🔗 Birleştir</button></div>';if(SMTAB==='comb'){openModal('Demirci',tabs+alchBody(msg),'demirci');return}let h=tabs+(msg&&typeof msg==='string'?'<p class="res">'+msg+'</p>':'')+'<p class="dim">Altın: '+fmt(P.gold)+' · Ruh Parçası: '+P.shards+' · Koruma Parşömeni: '+P.scroll+'</p><div class="tog"><span>Koruma Parşömeni kullan (+5 ve üstünde +%20 şans; Mor ve üstünde yanmayı da önler)</span><button class="btn sm" data-act="scr"'+(P.scroll<1?' disabled':'')+'>'+(useScroll&&P.scroll>0?'Açık':'Kapalı')+'</button></div>';
  for(const s of SLOTS){const it=P.eq[s];if(!it){h+='<div class="row"><span class="dim">'+SLOTN[s]+': boş</span></div>';continue}
   const p=it.p,c=upCost(it),sh=upShards(it),risk=it.r>=3?'<span class="dn"> · başarısızlıkta %'+BURN[it.r]+' yanma'+(useScroll&&P.scroll>0?' (parşömen korur)':'')+'</span>':(p>=5?' · başarısızlıkta 1 seviye düşer':'');
   h+='<div class="row"><span><b style="color:'+RAR[it.r].c+'">'+itemName(it)+'</b><br><span class="dim">'+(p>=12?'En üst seviyede':it.r<4?'Basma için Sarı veya üstü gerekir':'+'+p+' → +'+(p+1)+' · şans %'+upChance(it)+' · '+fmt(c)+' altın'+(sh?' + '+sh+' parça':'')+risk)+'</span></span>'+(p<12&&it.r>=4?'<button class="btn gold sm" data-act="up" data-k="'+s+'"'+(P.gold<c||P.shards<sh?' disabled':'')+'>Yükselt</button>':'')+'</div>'}
@@ -4993,12 +5009,13 @@ function claim(){const q=QUESTS[P.quest];if(!q||P.qProg<q.n||q.map!==P.map)retur
 const combCost=(t,r)=>Math.round(90*Math.pow(t+1,1.85)*Math.pow(r-1,1.6));
 const CBURN={3:25,4:35,5:45,6:50},RBOW_CH=8;
 function canCombineAny(){if(!P)return false;const c=[0,0,0,0,0,0,0];for(const it of P.bag)c[it.r]++;return c[4]>=3||c[5]>=3}
-function openAlch(msg){combSel=combSel.filter(i=>P.bag[i]);const r0=combSel.length?P.bag[combSel[0]].r:-1;
+function openAlch(msg){SMTAB='comb';openSmith(msg)}
+function alchBody(msg){combSel=combSel.filter(i=>P.bag[i]);const r0=combSel.length?P.bag[combSel[0]].r:-1;
  let g='';P.bag.forEach((it,i)=>{if(it.r<4||it.r>5)return;const on=combSel.includes(i),dis=r0>=0&&it.r!==r0&&!on;g+='<button class="cell r'+it.r+(on?' sel':'')+'" data-act="comb" data-k="'+i+'" style="border-color:'+RAR[it.r].c+';'+(dis?'opacity:.3;':'')+'">'+icon(it)+(it.p?'<em>+'+it.p+'</em>':'')+(on?'<u style="color:#fff">'+(combSel.indexOf(i)+1)+'</u>':'')+'</button>'});
  let prev='<p class="dim">Aynı nadirlikte 3 eşya seç: 3 Sarı → 1 Kırmızı, 3 Kırmızı → 1 Legendary (Gökkuşağı, başarı şansı çok düşük, %'+RBOW_CH+'). Birleştirme yanabilir: yanarsa 3 eşyadan biri rastgele geri verilir, diğer ikisi yok olur. Kuşandığın eşyalar listeye girmez.</p><div class="tog"><span>Koruma Parşömeni kullan (elinde '+P.scroll+')<br><span class="dim">Yanmayı önler, her denemede 1 tane harcanır</span></span><button class="btn sm" data-act="scr2"'+(P.scroll<1?' disabled':'')+'>'+(useScroll&&P.scroll>0?'Açık':'Kapalı')+'</button></div>';
  if(combSel.length===3){const its=combSel.map(i=>P.bag[i]),{lv,t,nr}=combPlan(its),f=its[0],pv={s:f.s,t,r:nr,w:f.w},prot=useScroll&&P.scroll>0;prev='<div class="qbox" style="display:flex;gap:10px;align-items:center"><div class="cell r'+nr+'" style="border-color:'+RAR[nr].c+'">'+icon(pv)+'</div><div><b style="color:'+RAR[nr].c+'">'+RAR[nr].n+' '+MATN[t]+' '+(f.s==='silah'?WN[f.w]:NOUN[f.s])+' · Lv '+lv+'</b><br><span class="dim">Türü ilk seçtiğinden gelir, seviyesi en yükseğin 2 üstü olur. Bonuslar yeniden belirlenir.</span><br><span class="'+(prot?'up':'dn')+'">'+(nr>=6?(prot?'Başarı şansı %'+RBOW_CH+' · Parşömen korumada: başarısızsa eşyalar geri gelir':'Başarı şansı %'+RBOW_CH+' · başarısızsa birleştirme yanar'):(prot?'Parşömen korumada: yanma yok':'Yanma şansı %'+CBURN[nr]))+'</span></div></div><button class="btn gold" data-act="combine">Birleştir · '+fmt(combCost(t,nr))+' altın</button>'+(P.gold<combCost(t,nr)?'<p class="dn" style="margin:6px 0 0">Altının yetmiyor (sende '+fmt(P.gold)+' var).</p>':'')}
  const own=Object.keys(P.gems).filter(k=>P.gems[k]>0).sort();let gh='';
- openModal('Simyacı',aaHtml()+'<div class="grid agrid">'+(g||'<p class="dim">Envanterinde Sarı ya da Kırmızı eşya yok.</p>')+'</div>'+prev+'<p class="res">'+(msg||'')+'</p>'+gh,'simyaci')}
+ return aaHtml()+'<div class="grid agrid">'+(g||'<p class="dim">Envanterinde Sarı ya da Kırmızı eşya yok.</p>')+'</div>'+prev+'<p class="res">'+(msg||'')+'</p>'+gh}
 /* otomatik simya: seçili nadirliklerdeki eşyaları 3'erli birleştirir; sonuç rastgele yuva/tür, üst nadirlik */
 const AAN=['Sarı → Kırmızı','Kırmızı → Legendary'];
 function aaSafe(it){return it&&(it.r===4||it.r===5)&&!it.p&&!(it.g&&it.g.some(Boolean))}
@@ -5216,7 +5233,7 @@ function openGameMenu(){if(curModal==='settings')return openSettings();const nat
  sec('⚔️ Sosyal ve PvP',t(HALL?'hexit':'hall','🔥',HALL?'Salondan çık':'Ana Salon')+t('chat','💬','Sohbet')+t('social','🛡️','Takım')+t('guildm','🏰','İttifak')+t('arena','⚔️','Arena',{d:!!P.arsR})+t('refm','🤝','Davet et'))+
  sec('⚙️ Sistem',t('settings','⚙️','Ayarlar')+t('info','📖','Rehber')+t('voff',VOICE.off?'🔇':'🎙️',VOICE.off?'Sesli mesaj: Kapalı':'Sesli mesaj: Açık')+t('report','🐞','Hata bildir')+(nat?t('exit','💾','Kaydet, çık'):t('full','⛶','Tam ekran'))+(ownerC()?t('adm','🛡️','Yönetim',{r:1}):''))+
  '<div class="btns"><button class="btn gold" data-act="tomenu" style="flex:1">Kaydet ve ana menüye dön</button></div><p class="dim c">Avlanan: '+fmt(P.kills)+' · Oyun süresi: '+Math.floor(P.played/3600)+' sa '+Math.floor(P.played%3600/60)+' dk · Sürüm '+VER+'</p>','menu',true)}
-function openNPC(n){if(!n)return;if(HALL&&HALL.house&&/^k[a-z]+$/.test(n.id)){houseAct(n);return}if(/^k(exit|mng|like|d|door|back)$/.test(n.id)){houseAct(n);return}sel=null;combSel=[];P.walkTo=null;if(n.id==='muhtar')openMuhtar();else if(n.id==='ozan')openOzan();else if(n.id==='depo'){depoTab='it';openDepo()}else if(n.id==='tuccar')openShop();else if(n.id==='simyaci')openAlch();else if(n.id==='portal')openPortal();else if(n.id==='petci')openPets(true);else if(n.id==='arena')openArena();else if(n.id==='hall')hallEnter();else if(n.id==='hexit')hallLeave();else if(n.id==='hchess')openChessLobby();else if(n.id==='hring')openRing();else{lastUp='';openSmith()}}
+function openNPC(n){if(!n)return;if(HALL&&HALL.house&&/^k[a-z]+$/.test(n.id)){houseAct(n);return}if(/^k(exit|mng|like|d|door|back)$/.test(n.id)){houseAct(n);return}sel=null;combSel=[];P.walkTo=null;if(n.id==='muhtar')openMuhtar();else if(n.id==='ozan')openOzan();else if(n.id==='depo'){depoTab='it';openDepo()}else if(n.id==='tuccar')openShop();else if(n.id==='simyaci')openBrew();else if(n.id==='portal')openPortal();else if(n.id==='petci')openPets(true);else if(n.id==='arena')openArena();else if(n.id==='hall')hallEnter();else if(n.id==='hexit')hallLeave();else if(n.id==='hchess')openChessLobby();else if(n.id==='hring')openRing();else{lastUp='';SMTAB='up';openSmith()}}
 /* story */
 let storyQ=[],storyI=0;
 function showStory(pages){if(!pages||!pages.length)return;const open=$('modal').classList.contains('on')&&curModal==='story';storyQ=open?storyQ.concat(pages):pages.slice();if(!open){storyI=0;renderStory()}}
@@ -5245,7 +5262,7 @@ $('modal').addEventListener('click',ev=>{if(!modalDown&&Date.now()-cvDownAt<900)
  case'tsbuy':tsBuy(k);break;case'bH1':buy('H',1);break;case'bH10':buy('H',10);break;case'bM1':buy('M',1);break;case'bM10':buy('M',10);break;case'box':buyBox();break;
  case'scroll':{const c=scrollPrice();if(P.gold>=c){P.gold-=c;P.scroll++;SFX.coin();save();openShop('Koruma Parşömeni aldın.')}break}
  case'charm':{if(P.charm>gNow()){openShop('Tılsım zaten aktif: '+Math.ceil((P.charm-gNow())/60000)+' dk kaldı. Süresi bitince tekrar alabilirsin.');break}const c=charmPrice();if(P.gold>=c){P.gold-=c;P.charm=gNow()+1800000;SFX.coin();save();openShop('Şans Tılsımı takıldı: eşya düşme şansı +%50 ('+Math.ceil((P.charm-gNow())/60000)+' dk).')}else openShop('Yeterli altının yok.');break}
- case'scr':useScroll=!useScroll;openSmith();break;case'scr2':useScroll=!useScroll;openAlch();break;
+ case'smtab':SMTAB=k;openSmith();break;case'brew':brew(k);break;case'scr':useScroll=!useScroll;openSmith();break;case'scr2':useScroll=!useScroll;openAlch();break;
  case'selE':gemPick=-1;sel={src:'eq',k};SFX.click();openBag();break;case'bulk':bulk=[];sel=null;bagTab='it';openBag();toast('Satmak istediğin eşyalara dokun');break;case'bcan':bulk=null;openBag();break;case'bsell':bulkSell();break;case'bpick':{const r=+k;P.bag.forEach((it,i)=>{if(it.r===r&&!it.p&&!bulk.includes(i))bulk.push(i)});openBag();break}
  case'efs':efsUse();break;case'efsi':toast('🔮 Efsun Tılsımı: çantada bir eşyaya dokun → Efsunla. Elmas Dükkânı\'nda satılır; bosslardan ve elit canavarlardan düşer.',true,'#c79bff');break;
  case'selB':if(bulk){efsMsg='';const i=+k,x=bulk.indexOf(i);if(x>=0)bulk.splice(x,1);else bulk.push(i);SFX.click();openBag();break}gemPick=-1;efsMsg='';sel={src:'bag',k:+k};SFX.click();openBag();break;
