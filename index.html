@@ -3534,7 +3534,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.78',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.79',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5256,7 +5256,11 @@ function chapterStory(m){if(P.story.ch[m]||!STORY.ch[m])return;P.story.ch[m]=tru
 function openStoryList(){let h='<p class="dim">Gördüğün bölümleri yeniden okuyabilirsin.</p>';const it=[['Giriş','intro',-1,P.story.intro]];MAPS.forEach((M,i)=>{if(i>0)it.push([M.n,'ch',i,P.story.ch[i]]);it.push([MON[M.boss].n,'boss',i,P.story.boss[i]])});it.push(['Son','end',-1,P.story.end]);
  for(const[n,k,i,ok]of it)h+='<div class="row"><span>'+(ok?n:'<span class="dim">Kilitli bölüm</span>')+'</span>'+(ok?'<button class="btn sm" data-act="sread" data-k="'+k+':'+i+'">Oku</button>':'')+'</div>';openModal('Hikâye',h,'storylist')}
 function goFull(){try{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else{const p=d.requestFullscreen&&d.requestFullscreen();if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>toast('Tam ekran bu görünümde engelli'))}}catch(_){toast('Tam ekran bu görünümde engelli')}}
-$('modal').addEventListener('pointerdown',()=>{modalDown=true},true);
+$('modal').addEventListener('pointerdown',ev=>{modalDown=true;MTAP.el=ev.target.closest&&ev.target.closest('[data-act],#mx,.x,button');MTAP.t=Date.now();MTAP.x=ev.clientX;MTAP.y=ev.clientY},true);
+/* v6.78: yavaş/uzun dokunuşta 'click' gelmezse (bazı cihazlar ve ekran yansıtma) düğmeyi pointerup ile tetikle */
+const MTAP={el:null,t:0,x:0,y:0,pend:0};
+$('modal').addEventListener('pointerup',ev=>{const el=MTAP.el;MTAP.el=null;if(!el||!el.isConnected)return;const up=ev.target.closest&&ev.target.closest('[data-act],#mx,.x,button');if(up!==el||Math.hypot(ev.clientX-MTAP.x,ev.clientY-MTAP.y)>14)return;clearTimeout(MTAP.pend);MTAP.got=false;MTAP.pend=setTimeout(()=>{if(!MTAP.got&&el.isConnected&&!el.disabled)el.click()},380)},true);
+$('modal').addEventListener('click',()=>{MTAP.got=true;clearTimeout(MTAP.pend)},true);
 $('modal').addEventListener('click',ev=>{if(!modalDown&&Date.now()-cvDownAt<900)return;if(ev.target.id==='modal'){if(curModal!=='story')closeModal();return}const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,k=b.dataset.k;if(netAct(a,k,b))return;
  if(a==='tipx'){if(ev.target.closest('.tipc')&&b.classList.contains('tip'))return;sel=null;openBag();return}
  switch(a){
