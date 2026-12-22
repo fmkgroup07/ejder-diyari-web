@@ -3722,7 +3722,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.06',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.07',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5685,11 +5685,11 @@ let last=0,LASTIN=performance.now();const PACE={t:0,a:0};var MODN=-1;addEventLis
 /* v7.00: FPS testi — her katmanı sırayla kapatıp ölçer; hangi çizimin telefonu yavaşlattığını kesin gösterir */
 const BX={};let BENCH=null;
 function benchStart(){if(!running||BENCH)return;closeModal();const ph=[['taban',{}],['bos',{all:1}],['zeminsiz',{g:1}],['agac_ev',{0:1,1:1,7:1}],['npc',{2:1}],['canavar',{3:1}],['oyuncu',{4:1,5:1,6:1}],['efekt',{fx:1}],['hava',{env:1}],['dusukcoz',{lowres:1}],['hepsi_acik',{}]];
- BENCH={ph,i:-1,res:[],rs0:GFX.rs||1,q:GFX.q,dpr:DPR};toast('🧪 FPS testi başladı (~35 sn) — ekrana dokunma',true,'#ffd86b');benchNext()}
+ BENCH={ph,i:-1,res:[],rs0:GFX.rs||1,q:GFX.q,dpr:DPR};toast('🧪 FPS testi başladı (~35 sn) — ekrana dokunma',true,'#ffd86b');{let bb=$('benchB');if(!bb){bb=document.createElement('div');bb.id='benchB';bb.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:60;background:#000c;color:#ffd86b;font:800 13px Inter,sans-serif;padding:6px 12px;border-radius:12px;border:1px solid #ffd86b88;pointer-events:none';document.body.appendChild(bb)}bb.style.display='block';bb.textContent='🧪 FPS testi sürüyor — katmanlar sırayla gizleniyor'}benchNext()}
 function benchNext(){const B=BENCH;if(B.i>=0){const d=B.d.slice().sort((a,b)=>a-b),n=d.length||1,avg=d.reduce((a,b)=>a+b,0)/n,js=B.j.reduce((a,b)=>a+b,0)/n;B.res.push({n:B.ph[B.i][0],fps:Math.round(1000/avg),ms:+avg.toFixed(1),p90:+(d[Math.floor(n*.9)]||0).toFixed(1),js:+js.toFixed(1),f:n});if(B.ph[B.i][1].lowres){GFX.rs=B.rs0;resize()}}
  for(const k in BX)delete BX[k];B.i++;if(B.i>=B.ph.length){benchEnd();return}const f=B.ph[B.i][1];Object.assign(BX,f);if(f.lowres){GFX.rs=.5;resize()}B.d=[];B.j=[];B.t0=performance.now()}
 function benchTick(rdt,js){const B=BENCH;if(!B)return;LASTIN=performance.now();const el=performance.now()-B.t0;if(el>700&&rdt>0&&rdt<500){B.d.push(rdt);B.j.push(js)}if(el>3000)benchNext()}
-function benchEnd(){const B=BENCH;BENCH=null;for(const k in BX)delete BX[k];GFX.rs=B.rs0;resize();GFX.cool=4;
+function benchEnd(){const B=BENCH;BENCH=null;try{$('benchB').style.display='none'}catch(_){}for(const k in BX)delete BX[k];GFX.rs=B.rs0;resize();GFX.cool=4;
  const rep={v:VER,at:Date.now(),map:P.map,hall:!!HALL,q:B.q,dpr:+B.dpr.toFixed(2),scr:[W,H],dprDev:window.devicePixelRatio||1,E:E.length,res:B.res,spcMB:Math.round(SPCB/1e6),spcN:SPC.size,cap:GFX.capNow||0,fps:+SET.fps||0};
  const k='b'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,12),me=SOC.me||(CLOUD.user&&CLOUD.user.uid);if(me)RT.put('perf/'+me+'/'+k,rep).catch(()=>{});
  openModal('🧪 FPS testi',B.res.map(r=>'<div class="row"><span>'+r.n+'</span><b>'+r.fps+' FPS</b><span class="dim">'+r.ms+' ms · js '+r.js+'</span></div>').join('')+'<p class="dim">Sonuç geliştiriciye gönderildi.</p>','bench')}
@@ -5698,7 +5698,7 @@ const DEVU=['9dlGpqGYM7OACuybZX8dAq6j4nu2'],DEVC={on:0,last:''};
 function devRun(c){const me=CLOUD.user&&CLOUD.user.uid,out=v=>{try{RT.put('cmdr/'+me,{c,at:Date.now(),v:String(v)}).catch(()=>{})}catch(e){}};
  try{if(c==='play'){const b=[...document.querySelectorAll('#menub button,#menub [data-m]')].find(x=>/Devam/.test(x.textContent));if(b){b.click();out('ok')}else out('no button')}
   else if(c==='bench'){benchStart();out('started')}else if(c==='sea'){seaEnter();out('sea')}else if(c==='reload'){out('reload');setTimeout(()=>location.reload(),300)}}catch(e){out('ERR '+e)}}
-function devCmdInit(){try{const me=CLOUD.user&&CLOUD.user.uid;if(!me||DEVC.on||(DEVU.indexOf(me)<0&&!(typeof isOwner==='function'&&isOwner())))return;DEVC.on=1;try{RT.put('cmdr/'+me,{c:'hello',at:Date.now(),v:'ready'}).catch(()=>{})}catch(e){}RT.sub('cmd/'+me,(d,m,t)=>{if(t==='cancel'){DEVC.on=0;return}if(!d||!d.c||!d.id||d.id===DEVC.last)return;const first=!DEVC.got;DEVC.got=1;DEVC.last=d.id;if(first&&d.c==='reload')return;devRun(d.c)})}catch(e){DEVC.on=0}}
+function devCmdInit(){try{const me=CLOUD.user&&CLOUD.user.uid;if(!me||DEVC.on||(DEVU.indexOf(me)<0&&!(typeof isOwner==='function'&&isOwner())))return;DEVC.on=1;try{RT.put('cmdr/'+me,{c:'hello',at:Date.now(),v:'ready'}).catch(()=>{})}catch(e){}RT.sub('cmd/'+me,(d,m,t)=>{if(t==='cancel'){DEVC.on=0;return}if(!d||!d.c||!d.id){DEVC.got=1;return}if(d.id===DEVC.last)return;const first=!DEVC.got;DEVC.got=1;DEVC.last=d.id;if(first||Date.now()-(+d.at||0)>120000)return;try{RT.del('cmd/'+me).catch(()=>{})}catch(_){}devRun(d.c)})}catch(e){DEVC.on=0}}
 setInterval(devCmdInit,5000);
 /* v7.03: ekran açık kalsın — dokunulmayınca telefon ekranı karartıp yenileme hızını düşürüyor (oto avda 15 FPS'e iniyordu) */
 const WAKE={l:null,busy:false};
