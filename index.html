@@ -3706,7 +3706,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.03',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.04',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5682,7 +5682,7 @@ const DEVU=['9dlGpqGYM7OACuybZX8dAq6j4nu2'],DEVC={on:0,last:''};
 function devRun(c){const me=CLOUD.user&&CLOUD.user.uid,out=v=>{try{RT.put('cmdr/'+me,{c,at:Date.now(),v:String(v)}).catch(()=>{})}catch(e){}};
  try{if(c==='play'){const b=[...document.querySelectorAll('#menub button,#menub [data-m]')].find(x=>/Devam/.test(x.textContent));if(b){b.click();out('ok')}else out('no button')}
   else if(c==='bench'){benchStart();out('started')}else if(c==='sea'){seaEnter();out('sea')}else if(c==='reload'){out('reload');setTimeout(()=>location.reload(),300)}}catch(e){out('ERR '+e)}}
-function devCmdInit(){try{const me=CLOUD.user&&CLOUD.user.uid;if(!me||DEVC.on||DEVU.indexOf(me)<0)return;DEVC.on=1;RT.sub('cmd/'+me,(d,m,t)=>{if(t==='cancel'){DEVC.on=0;return}if(!d||!d.c||!d.id||d.id===DEVC.last)return;DEVC.last=d.id;devRun(d.c)})}catch(e){DEVC.on=0}}
+function devCmdInit(){try{const me=CLOUD.user&&CLOUD.user.uid;if(!me||DEVC.on||DEVU.indexOf(me)<0)return;DEVC.on=1;RT.sub('cmd/'+me,(d,m,t)=>{if(t==='cancel'){DEVC.on=0;return}if(!d||!d.c||!d.id||d.id===DEVC.last)return;const first=!DEVC.got;DEVC.got=1;DEVC.last=d.id;if(first&&d.c==='reload')return;devRun(d.c)})}catch(e){DEVC.on=0}}
 setInterval(devCmdInit,5000);
 /* v7.03: ekran açık kalsın — dokunulmayınca telefon ekranı karartıp yenileme hızını düşürüyor (oto avda 15 FPS'e iniyordu) */
 const WAKE={l:null,busy:false};
