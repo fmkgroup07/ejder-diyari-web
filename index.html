@@ -1004,7 +1004,7 @@ const BRESP=60;let bossT=0,curZone='',paused=true,running=false,shake=0,atkHeld=
 const SET={snd:true,vib:true,auto:true,rank:true,others:true,mus:55,sfx:80,gfx:'auto',fps:60,eco:false};
 const joy={id:null,ox:0,oy:0,x:0,y:0,px:0,py:0,lock:null,inL:false,ld:null};
 const keys={};
-const NPCS=[{id:'muhtar',name:'Köy Muhtarı',x:CX+0,y:CY-282,col:'#c9a227'},{id:'tuccar',name:'Tüccar',x:CX-140,y:CY-85,col:'#3d8b4f'},{id:'demirci',name:'Demirci',x:CX+258,y:CY-200,col:'#6b6f78'},{id:'simyaci',name:'Simyacı',x:CX-270,y:CY+290,col:'#6a3a9a'},{id:'petci',name:'Pet Bakıcısı',x:CX+235,y:CY+290,col:'#c06a2a'},{id:'portal',name:'Işınlanma Kapısı',x:CX+250,y:CY+40,col:'#9a6aff'},{id:'arena',name:'Arena Ustası',x:CX-250,y:CY+15,col:'#a02a2a'},{id:'hall',name:'Ana Salon',x:CX+0,y:CY+265,col:'#b0602a'},{id:'ozan',name:'Gezgin Ozan',x:CX+180,y:CY-95,col:'#2a7a9a'},{id:'depo',name:'Depocu',x:CX-258,y:CY-200,col:'#7a5a2a'},{id:'havuz',name:'🎣 Balık tut',x:CX,y:CY+12,col:'#2a7aba',nd:1}];
+const NPCS=[{id:'muhtar',name:'Köy Muhtarı',x:CX+0,y:CY-282,col:'#c9a227'},{id:'tuccar',name:'Tüccar',x:CX-140,y:CY-85,col:'#3d8b4f'},{id:'demirci',name:'Demirci',x:CX+258,y:CY-200,col:'#6b6f78'},{id:'simyaci',name:'Simyacı',x:CX-270,y:CY+290,col:'#6a3a9a'},{id:'petci',name:'Pet Bakıcısı',x:CX+235,y:CY+290,col:'#c06a2a'},{id:'portal',name:'Işınlanma Kapısı',x:CX+250,y:CY+40,col:'#9a6aff'},{id:'arena',name:'Arena Ustası',x:CX-250,y:CY+15,col:'#a02a2a'},{id:'hall',name:'Ana Salon',x:CX+0,y:CY+265,col:'#b0602a'},{id:'ozan',name:'Gezgin Ozan',x:CX+180,y:CY-95,col:'#2a7a9a'},{id:'depo',name:'Depocu',x:CX-258,y:CY-200,col:'#7a5a2a'}];
 const HOUSES=[{x:CX+0,y:CY-370,c:'#8a2f2a',k:'muhtar',n:'Muhtarlık Konağı'},{x:CX-258,y:CY-286,c:'#5a3a20',k:'depo',n:'Ambar'},{x:CX+258,y:CY-286,c:'#3c4048',k:'demirci',n:'Demirci Ocağı'},{x:CX-270,y:CY+205,c:'#4a2a6a',k:'simyaci',n:'Simya Evi'},{x:CX+285,y:CY+230,c:'#6a4a2a',k:'petci',n:'Pet Ahırı'},{x:CX-375,y:CY+0,c:'#9c3b2e',k:'house'},{x:CX+375,y:CY+0,c:'#2e5f9c',k:'house'}];
 
 /* ---------- sound ---------- */
@@ -2692,7 +2692,7 @@ function ftnStatic(c,R,w,m){const g=c.getContext('2d'),S=80;g.scale(R,R);g.trans
  g.fillStyle='#d9cfba';g.beginPath();g.ellipse(0,-15,10,4.5,0,0,6.283);g.fill();g.strokeStyle='rgba(60,48,32,.5)';g.lineWidth=1;g.stroke();
  g.fillStyle=shade(w,.3);g.beginPath();g.ellipse(0,-15.6,7.6,3,0,0,6.283);g.fill()}
 function fishLabel(){if(!P||Math.hypot(P.x-CX,P.y-CY)>260)return;ctx.save();ctx.font='700 12px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const y=CY-FTN_R-30+Math.sin(time*2.2)*2;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText('🎣 Balık tut',CX,y);ctx.fillStyle='#bfe6ff';ctx.fillText('🎣 Balık tut',CX,y);ctx.restore()}
-function drawFountain(){fishLabel();const M=MAPS[P.map],w=M.well||'#2f6fb0',tr=ctx.getTransform(),ts=Math.hypot(tr.a,tr.b)||1,R=Math.min(GFX.q===2?3:GFX.q===1?2.2:1.6,qR(ts)),S=80;
+function drawFountain(){const M=MAPS[P.map],w=M.well||'#2f6fb0',tr=ctx.getTransform(),ts=Math.hypot(tr.a,tr.b)||1,R=Math.min(GFX.q===2?3:GFX.q===1?2.2:1.6,qR(ts)),S=80;
  const c=sprGet('ftn|'+P.map+'|'+R.toFixed(2),()=>{const cv2=document.createElement('canvas');cv2.width=cv2.height=Math.ceil(S*2*R);ftnStatic(cv2,R,w,P.map);cv2.R=R;return cv2});
  ctx.drawImage(c,CX-S,CY-S,S*2,S*2);if(GFX.q===0)return;
  const t=time,lava=P.map===4||P.map===7,hi=lava?'255,220,150':'255,255,255';
@@ -3353,7 +3353,7 @@ const HOBJ=[{id:'hexit',name:'Köye dön',x:HX,y:HY+HH-18},{id:'hchess',name:'Sa
 let HALL=null;
 /* v6.87: Mavi Koy — sahil haritası ve balıkçılık. Ana Salon ile aynı oda bağlantısını kullanır (oyuncular birbirini görür), koordinatları ayrıdır. */
 const SX=4300,SY=1400,SW=640,SH=420;
-const SEASP={kiyi:{n:'Kıyı',x:SX-140,y:SY-34,z:.18,sp:1.2,tr:.02},iskele:{n:'İskele ucu',x:SX+190,y:SY-322,z:.15,sp:1.6,tr:.025},kaya:{n:'Kayalıklar',x:SX-430,y:SY-150,z:.11,sp:2.1,tr:.045}};
+const SEASP={kiyi:{n:'Kıyı',x:SX-140,y:SY-34,z:.3,sp:.75,tr:.02},iskele:{n:'İskele ucu',x:SX+190,y:SY-322,z:.25,sp:.95,tr:.025},kaya:{n:'Kayalıklar',x:SX-430,y:SY-150,z:.2,sp:1.2,tr:.045}};
 const FSP=[
  {id:'hamsi',n:'Hamsi',ic:'🐟',s:'kiyi',r:0,kg:[.02,.05]},{id:'sardalya',n:'Sardalya',ic:'🐟',s:'kiyi',r:0,kg:[.05,.12]},{id:'istavrit',n:'İstavrit',ic:'🐟',s:'kiyi',r:0,kg:[.1,.3]},
  {id:'kefal',n:'Kefal',ic:'🐠',s:'kiyi',r:1,kg:[.4,1.6]},{id:'cipura',n:'Çipura',ic:'🐠',s:'kiyi',r:1,kg:[.3,1.2]},{id:'yengec',n:'Yengeç',ic:'🦀',s:'kiyi',r:1,kg:[.2,.9]},{id:'altin',n:'Altın Balık',ic:'✨',s:'kiyi',r:2,kg:[.1,.5],gold:1},
@@ -3436,7 +3436,7 @@ function drawSea(){const vw=W/SC,vh=H/SC,t=time;ctx.fillStyle='#0b3a66';ctx.fill
 /* balık tutma: koleksiyon, kg, oltalar, yem, hazine */
 function fishPick(spot,perfect){const rod=RODS[P.rod|0]||RODS[0],bait=P.baitOn&&(P.bait|0)>0,n=fishNightOk(),rn=fishRainOk();let L=FSP.filter(f=>f.s===spot&&(!f.c||(f.c==='night'&&n)||(f.c==='rain'&&rn))&&(f.r<3||perfect));
  const wt=f=>FRW[f.r]*(f.r>0?rod.m*(bait?1.5:1)*(perfect?1.8:1):1);let tot=L.reduce((a,f)=>a+wt(f),0),r=Math.random()*tot;for(const f of L){r-=wt(f);if(r<=0)return f}return L[0]}
-function fishCatch(spot,acc){const perfect=acc>.75;if(P.baitOn&&(P.bait|0)>0)P.bait--;const sp=SEASP[spot];
+function fishCatch(spot,acc){const perfect=acc>.6;if(P.baitOn&&(P.bait|0)>0)P.bait--;const sp=SEASP[spot];
  if(Math.random()<sp.tr*(perfect?1.5:1)){let b='';try{b=rBox(pickW([0,0,25,40,26,8,1]))}catch(e){}const g=rGold(2);P.gold+=g;SFX.item(5);vib(120);return'<span class="up">🧰 Oltaya bir hazine sandığı takıldı! +'+fmt(g)+' altın '+String(b).replace(/<[^>]+>/g,'')+'</span>'}
  const f=fishPick(spot,perfect),kg=Math.round((f.kg[0]+(f.kg[1]-f.kg[0])*Math.pow(Math.random(),perfect?.6:1.3))*100)/100;const m=mats();m.balik=(m.balik|0)+FRB[f.r];P.fishN=(P.fishN|0)+1;
  P.fcol=P.fcol||{};const old=P.fcol[f.id],nw=!old;P.fcol[f.id]={n:(old?old.n:0)+1,kg:Math.max(old?old.kg:0,kg)};let extra='';
@@ -3452,7 +3452,7 @@ async function openReis(msg){const rod=P.rod|0,m=mats(),col=P.fcol||{},nc=FSP.fi
   '<div class="tsc"><div class="tsi">🪱</div><div class="tst"><b>10 Yem</b><br><span class="dim">Her atışta 1 tane: nadir balık x1,5</span></div><button class="btn sm gold" data-act="baitbuy">'+fmt(2000+P.lv*20)+' altın</button></div>'+
   '<div class="tsc"><div class="tsi">🪱</div><div class="tst"><b>Yem kullan</b><br><span class="dim">Açıkken her atışta yem harcanır</span></div><button class="btn sm'+(P.baitOn?' gold':'')+'" data-act="baittog">'+(P.baitOn?'Açık':'Kapalı')+'</button></div>'+
   '<div class="tsc"><div class="tsi">💰</div><div class="tst"><b>Balık sat</b><br><span class="dim">Balık başına '+fmt(40+P.lv*2)+' altın</span></div><button class="btn sm" data-act="fsell"'+((m.balik|0)<1?' disabled':'')+'>10 sat</button></div></div>';
-  h+='<p class="dim" style="font-size:11.5px">🌙 Kalamar, Ay Balığı ve Fener Balığı sadece gece (20:00–05:00), ⚡ Elektrikli Yılan Balığı sadece yağmurda çıkar. 🐉 Ejder Balığı yalnızca kayalıklarda <b>mükemmel</b> çekişle gelir. Günlük atış hakkı köy havuzuyla ortaktır.</p>'}
+  h+='<p class="dim" style="font-size:11.5px">🌙 Kalamar, Ay Balığı ve Fener Balığı sadece gece (20:00–05:00), ⚡ Elektrikli Yılan Balığı sadece yağmurda çıkar. 🐉 Ejder Balığı yalnızca kayalıklarda <b>mükemmel</b> çekişle gelir. Günde 60 atış hakkın var (05:00'te yenilenir).</p>'}
  else if(REIST==='col'){h+='<div class="tsg">'+FSP.map(f=>{const c=col[f.id];return'<div class="tsc" style="'+(c?'':'opacity:.45')+'"><div class="tsi">'+(c?f.ic:'❔')+'</div><div class="tst"><b style="color:'+FRC[f.r]+'">'+(c?f.n:'???')+'</b>'+(f.c?' '+(f.c==='night'?'🌙':'⚡'):'')+'<br><span class="dim">'+SEASP[f.s].n+' · '+FRNM[f.r]+(c?' · '+c.n+' adet · en büyük '+c.kg+' kg':'')+'</span></div></div>'}).join('')+'</div>';
   const rw=[5,10,15,20].map(n=>'<button class="btn sm'+(nc>=n&&!(P.fcr||{})[n]?' gold':'')+'" data-act="fcolrw" data-k="'+n+'"'+(nc>=n&&!(P.fcr||{})[n]?'':' disabled')+'>'+n+' tür: '+(n===20?'💜 80 + ünvan':'💜 '+n*2)+((P.fcr||{})[n]?' ✓':'')+'</button>').join('');h+='<div class="btns" style="flex-wrap:wrap;justify-content:center;margin-top:8px">'+rw+'</div>'}
  else{h+='<p class="dim">Haftanın en ağır balığını tutan ilk 3 oyuncu pazartesi 💜 mor elmas kazanır (1.: 60, 2.: 35, 3.: 20). Ödülünü bir sonraki hafta buradan alırsın.</p><div id="flbl"><p class="dim c">Yükleniyor…</p></div>'}
@@ -3664,7 +3664,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.88',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.89',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5147,8 +5147,8 @@ function openFish(msg,spot){if(spot!==undefined)FISH.spot=spot||'';const SP=FISH
 function fishPos(){const t=(performance.now()-FISH.t0)/1000;return(Math.sin(t*FISH.sp*Math.PI)+1)/2}
 function fishAnim(){if(curModal!=='balik'||!FISH.on)return;const e=$('fmk');if(e)e.style.left=(fishPos()*100)+'%';requestAnimationFrame(fishAnim)}
 function fishPull(){if(!FISH.on||fishLeft()<1)return;const x=fishPos();FISH.on=false;P.fsh.n++;const mid=(FISH.z0+FISH.z1)/2,hw=(FISH.z1-FISH.z0)/2;
- if(x<FISH.z0||x>FISH.z1){SFX.click();save();openFish('<span class="dn">Balık kaçtı! Tekrar dene.</span>');return}
- const acc=1-Math.abs(x-mid)/hw,perfect=acc>.75;if(FISH.spot&&SEASP[FISH.spot]){const msg=fishCatch(FISH.spot,acc);save();openFish(msg);return}let L=FISHT.filter(f=>!f.mor||perfect),tot=L.reduce((a,f)=>a+f.w*(f.w<10&&perfect?3:1),0),r=Math.random()*tot,f=L[0];for(const q of L){r-=q.w*(q.w<10&&perfect?3:1);if(r<=0){f=q;break}}
+ if(x<FISH.z0-.03||x>FISH.z1+.03){SFX.click();save();openFish('<span class="dn">Balık kaçtı! Tekrar dene.</span>');return}
+ const acc=Math.max(0,1-Math.abs(x-mid)/hw),perfect=acc>.6;if(FISH.spot&&SEASP[FISH.spot]){const msg=fishCatch(FISH.spot,acc);save();openFish(msg);return}let L=FISHT.filter(f=>!f.mor||perfect),tot=L.reduce((a,f)=>a+f.w*(f.w<10&&perfect?3:1),0),r=Math.random()*tot,f=L[0];for(const q of L){r-=q.w*(q.w<10&&perfect?3:1);if(r<=0){f=q;break}}
  const m=mats();m.balik=(m.balik|0)+f.b;P.fishN=(P.fishN|0)+1;let extra='';if(f.gold){const g=rGold(2.5);P.gold+=g;extra=' +'+fmt(g)+' altın'}if(f.mor){const n=rndi(1,3);P.melmas=(P.melmas|0)+n;extra=' +'+n+' 💜';try{if(SOC.on)SOC.sys&&SOC.sys(P.name+' bir Ejder Balığı yakaladı! 🐉')}catch(e){}}
  SFX.item(f.w<10?5:3);vib(60);save();openFish('<span class="up">'+f.ic+' '+f.n+' yakaladın! +'+f.b+' 🐟'+extra+(perfect?' · Mükemmel!':'')+'</span>')}
 function openBrew(msg){const m=mats();const act=BREW.filter(r=>r.e&&elixOn(r.e)).map(r=>r.ic+' '+r.n+' '+Math.ceil((P.elix[r.e]-gNow())/6e4)+' dk');
