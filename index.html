@@ -1222,7 +1222,7 @@ let QTAB='ana';
 function openQuest(){const T=[['ana','📜 Ana Görev'],['gun','📅 Günlük'],['haf','🗓️ Haftalık']],q0=dqRoll();
  const cnt=L=>L.filter(x=>{const v=(x.id[0]==='d'?q0.dp:q0.wp)[x.t]||0;return v>=x.c&&!q0.cl[x.id]}).length,nd=cnt(DQD),nw=cnt(DQW);
  let h='<div class="qtabs">'+T.map(([k,n])=>'<button class="btn sm'+(QTAB===k?' gold':'')+'" data-act="qtab" data-k="'+k+'">'+n+(k==='gun'&&nd?' ('+nd+')':k==='haf'&&nw?' ('+nw+')':'')+'</button>').join('')+'</div>';
- if(QTAB==='ana'){const q=QUESTS[P.quest];h+=q?'<div class="qbox"><b>'+qText(q)+'</b><br>Diyar: '+MAPS[q.map].n+'<div class="ttbar" style="margin:8px 0 4px"><i style="width:'+Math.min(100,P.qProg/q.n*100)+'%"></i></div>İlerleme: '+Math.min(P.qProg,q.n)+' / '+q.n+'<br><span class="dim">Ödül: '+rewardStr(q)+'</span></div><p class="dim">'+(P.qProg>=q.n?MAPS[q.map].n+" Muhtarı'na git.":'Mini haritada sarı nokta köyü, mor kareler Ruh Taşlarını, turuncu kareler bölge bosslarını, kırmızı kare büyük bossu gösterir.')+'</p><p class="dim">Hikâye görevi '+(P.quest+1)+' / '+QUESTS.length+'</p>':'<p>Tüm hikâye görevlerini tamamladın!</p>';
+ if(QTAB==='ana'){const q=QUESTS[P.quest];h+=q?'<div class="qbox"><b>'+qText(q)+'</b><br>Diyar: '+MAPS[q.map].n+'<div class="ttbar" style="margin:8px 0 4px"><i style="width:'+Math.min(100,P.qProg/q.n*100)+'%"></i></div>İlerleme: '+Math.min(P.qProg,q.n)+' / '+q.n+'<br><span class="dim">Ödül: '+rewardStr(q)+'</span></div>'+(P.qProg>=q.n?'<div class="btns"><button class="btn gold" data-act="qclaim">🎁 Ödülünü al</button></div>':'')+'<p class="dim">'+(P.qProg>=q.n?'Ödülünü buradan ya da '+MAPS[q.map].n+" Muhtarı'ndan alabilirsin.":'Mini haritada sarı nokta köyü, mor kareler Ruh Taşlarını, turuncu kareler bölge bosslarını, kırmızı kare büyük bossu gösterir.')+'</p><p class="dim">Hikâye görevi '+(P.quest+1)+' / '+QUESTS.length+'</p>':'<p>Tüm hikâye görevlerini tamamladın!</p>';
   try{const c=P.sq&&P.sq.cur,sq=c&&SQBYID[c.id];if(sq)h+='<div class="qbox"><b>🎵 Yan görev (Ozan)</b><br>'+(sq.n||sq.t||'')+'</div>'}catch(e){}}
  else if(QTAB==='gun')h+='<div class="qbox"><b>Günlük Görevler</b><span class="dim"> · her gün 05:00\'te yenilenir</span>'+DQD.map(x=>dqRow(x,q0.dp[x.t]||0)).join('')+dqChestRow(q0)+'</div>';
  else h+='<div class="qbox"><b>Haftalık Görevler</b><span class="dim"> · her pazartesi 05:00\'te yenilenir</span>'+DQW.map(x=>dqRow(x,q0.wp[x.t]||0)).join('')+'</div>';
@@ -1275,7 +1275,7 @@ function wbSync(){if(!SOC.on||!CLOUD.user||!SOC.me)return;const p='wb/'+WB.key;R
 function wbReward(){if(WB.rew)return;WB.rew=true;WB.done[WB.key]=1;try{CLOUD.token().then(tok=>fetch(SRVH+'/savas/wbt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tok,k:WB.key})})).catch(()=>{})}catch(e){}if(WB.my<=0)return;dqAdd('wb');const g=rGold(20);P.gold+=g;P.scroll+=2;P.shards+=8;let extra='';if(WB.my>=(WB.top||0))extra=' · En çok hasar sende! '+rBox(pickW([0,0,0,60,35,5,.3]));wbSync();save();setTimeout(()=>{toast("⚡ Dünya Boss'u yenildi! +"+fmt(g)+' altın, 2 parşömen, 8 ruh parçası'+extra.replace(/<[^>]+>/g,''),true,'#ffcf4a')},400)}
 
 function killEnemy(e){if(e.dead)return;precEv(e.boss?'bossKill':'kill');if(e.ev){e.dead=true;evKill(e);return}if(e.dg){e.dead=true;dgKill(e);return}if(e.sid!=null&&!e.kk&&MOBS.on()){e.hp=Math.max(1,e.hp);return}if(e.clone){e.dead=true;burst(e.x,e.y,'#ffd86b',30,true);arenaEnd(true);return}e.dead=true;try{if(GFX.q>0&&!e.stone&&CORPSE.length<12)CORPSE.push({e:Object.assign({},e,{hurtT:.1,lunge:0,born:null,dead:false}),t:.42})}catch(_){}P.kills++;mntGain(1);WEV.p++;if(!e.boss)mszAdd(1);for(let i=0;i<(GFX.q?10:4);i++)PT.push({x:e.x+rnd(-8,8),y:e.y+rnd(-14,6),vx:rnd(-170,170),vy:rnd(-220,30),t:.55,col:i%3?e.col||'#cccccc':e.c2||'#888888',s:2+Math.random()*2});if(e.boss){SLOWT=1.1;ENV.flash=Math.max(ENV.flash,.3)}dqAdd('kill');if(e.elite)dqAdd('elite');if(e.mb)dqAdd('mb');if(e.boss)dqAdd('boss');if(e.stone)dqAdd('stone');if(e.wb)wbReward();try{if(e.boss||e.mb||e.wb)lootOffer(e)}catch(_){}try{if(e.boss)efsGive(2,'boss ganimeti');else if(e.mb||e.wb)efsGive(1,'bölge lideri');else if(e.elite&&Math.random()<.25)efsGive(1);else if(!e.stone&&Math.random()<.004)efsGive(1)}catch(_){}const xp=Math.round(e.xp*xpPenalty(e.lv)*xpCurve(P.lv)*(1+S.xp/100)*(wev().xp||1));gainXp(xp);petXp(Math.round(xp*(wev().pet||1)));dropLoot(e);burst(e.x,e.y,e.stone?'#b57cff':e.boss?'#ff5a2a':'#cfc6b0',e.boss?40:14);
- const q=QUESTS[P.quest];if(q&&q.t===e.k&&q.map===P.map&&P.qProg<q.n&&P.lv>=(q.req||1)){P.qProg++;if(P.qProg>=q.n)toast("Görev tamamlandı! Muhtar'a dön.")}
+ const q=QUESTS[P.quest];if(q&&q.t===e.k&&q.map===P.map&&P.qProg<q.n&&P.lv>=(q.req||1)){P.qProg++;if(P.qProg>=q.n)toast('🎁 Görev tamamlandı! Görevler\'den ödülünü al',true,'#7cf07c')}
  sqKill(e);gwAdd(e.boss?100:e.mb?20:e.stone?10:1);
  if(e.stone){STQ.push({zi:e.zi,t:45});toast('Ruh Taşı parçalandı!');SFX.boom()}
  if(e.mb){MBQ.push({zi:e.zi,t:BRESP});(P.bkt||(P.bkt={}))['z'+P.map+'_'+e.zi]=gNow();setTimeout(save,400);toast(e.name+' yenildi!',true,'#ffb35c');SFX.boom();vib(120)}
@@ -1383,8 +1383,8 @@ const SK={
  parrow(){autoFace(380);P.swing=.22;P.swingDur=.22;P.swingType=4;SFX.shoot();shootProj(P.face,{t:'parrow',spd:780,life:.55,mult:2,kind:'phys',poison:true})},
  eagle(){P.buf.eagle=8*(1+.04*(SKL-1));P.buf.eagleC=25+.5*(SKL-1);SFX.skill();toast('Kartal Gözü!',false,'#ffd86b')}};
 function usePot(k,auto){if(P.dead||P.potT>0)return;if(ARENA||DUEL){if(!auto&&fullMsgT<=0){toast('Arenada iksir kullanılamaz');fullMsgT=2}return}
- if(k==='H'){if(P.potH<=0){if(!auto)toast('HP iksirin kalmadı');return}if(P.hp>=maxHp())return;P.potH--;const h=Math.round(maxHp()*.4);P.hp=Math.min(maxHp(),P.hp+h);addText(P.x,P.y-48,'+'+fmt(h),'#7cf07c',16)}
- else{if(P.potM<=0){if(!auto)toast('SP iksirin kalmadı');return}if(P.mp>=maxMp())return;P.potM--;const h=Math.round(maxMp()*.5);P.mp=Math.min(maxMp(),P.mp+h);addText(P.x,P.y-48,'+'+fmt(h)+' SP','#8ab8ff',15)}
+ if(k==='H'){if(P.potH<=0){if(!auto)toast('HP iksirin kalmadı');return}if(P.hp>=maxHp())return;P.potH--;const h=Math.round(maxHp()*.4);P.hp=Math.min(maxHp(),P.hp+h);if(!auto)addText(P.x,P.y-48,'+'+fmt(h),'#7cf07c',16)}
+ else{if(P.potM<=0){if(!auto)toast('SP iksirin kalmadı');return}if(P.mp>=maxMp())return;P.potM--;const h=Math.round(maxMp()*.5);P.mp=Math.min(maxMp(),P.mp+h);if(!auto)addText(P.x,P.y-48,'+'+fmt(h)+' SP','#8ab8ff',15)}
  P.potT=auto?2:.7;SFX.pot()}
 
 /* ---------- update ---------- */
@@ -2828,7 +2828,7 @@ function drawMini(){if(HALL&&HALL.sea){drawSeaMini();return}if(HALL){drawRoomMin
  mc.fillStyle='#fff';mc.strokeStyle='#000';mc.lineWidth=2;mc.beginPath();mc.arc(P.x*s,P.y*s,5,0,6.28);mc.fill();mc.stroke();mc.restore()}
 const hpD=$('hp').firstElementChild,hpS=$('hp').lastElementChild,mpD=$('mp').firstElementChild,mpS=$('mp').lastElementChild,xpD=$('xp').firstElementChild;
 function cdSet(el,v,max){const i=el.querySelector('i');if(!i)return;const pc=v>0?Math.round(Math.min(1,v/max)*100):0;if(el._pc!==pc){el._pc=pc;i.style.setProperty('--cd',pc+'%')}const u=el.querySelector('u'),t=v>0?(v<1?v.toFixed(1):String(Math.ceil(v))):'';if(u&&el._ct!==t){el._ct=t;u.textContent=t;el.classList.toggle('cdn',!!t)}}
-function qTrack(){const q=QUESTS[P.quest];if(!q)return['Tüm görevler tamamlandı!','done'];if(P.qProg>=q.n)return['Tamamlandı · '+MAPS[q.map].n+" Muhtarı'na dön",'done'];if(P.lv<(q.req||1))return['Sonraki görev Lv '+q.req+'\'de · yan görevler ve avla seviye atla',''];return[qText(q)+' ('+P.qProg+'/'+q.n+')'+(q.map!==P.map?' · '+MAPS[q.map].n:''),'']}
+function qTrack(){const q=QUESTS[P.quest];if(!q)return['Tüm görevler tamamlandı!','done'];if(P.qProg>=q.n)return['🎁 Görev tamam · ödülünü almak için dokun','done'];if(P.lv<(q.req||1))return['Sonraki görev Lv '+q.req+'\'de · yan görevler ve avla seviye atla',''];return[qText(q)+' ('+P.qProg+'/'+q.n+')'+(q.map!==P.map?' · '+MAPS[q.map].n:''),'']}
 let lastSkLv=-1;
 /* v6.78: HUD düğmeleri dokunuşta (pointerdown) çalışır; bazı cihazlarda/ekran yansıtmada 'click' olayı gelmeyebiliyor. Çift tetiklemeyi zaman damgasıyla önler. */
 let HUDT=0,MODBIG=false;document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('#modal')))HUDT=Date.now()},true);
@@ -3722,7 +3722,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.09',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.10',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -4507,7 +4507,7 @@ const TUT=[{i:'👴',t:"Köy Muhtarı'yla konuş, ilk görevini al",npc:'muhtar'
  {i:'🔨',t:"Demirci'ye git: eşyanı + ile güçlendir",npc:'demirci',ok:()=>tutF('d')},
  {i:'🐾',t:"Pet Bakıcısı'ndan pet yumurtanı çıkar",npc:'petci',ok:()=>tutF('p')},
  {i:'✨',t:'Menü → Beceriler: beceri puanlarını dağıt',el:'bMenu',ok:()=>tutF('s')},
- {i:'🤖',t:'Oto Av düğmesini dene',el:'bHunt',ok:()=>tutF('a')||AUTO.on}];
+ {i:'🤖',t:'Seviye 10 ol ve Oto Av düğmesini dene',el:'bHunt',ok:()=>tutF('a')||AUTO.on}];
 /* v6.36: Yeni Kahraman Yolu — ilk seviyelerde ücretsiz hediyeler; ilk 10 dakikada binek, pet ve iyi eşya */
 const LVG=[{lv:3,ic:'🧪',n:'20 HP + 15 SP iksiri',g:()=>{P.potH+=20;P.potM+=15}},
  {lv:5,ic:'⚔️',n:'Mavi silah',g:()=>lvgItem('silah',2)},
@@ -4647,7 +4647,9 @@ const AUTO={on:false,tgt:null,home:null,stuckT:0,msgT:0};
 const AHFREE=3600; // günlük ücretsiz saniye (VIP: 2 kat)
 function ahState(){const d=dayNo();if(!P.ah||P.ah.d<d)P.ah={d,u:0,x:0};return P.ah}
 function ahLeft(){if(ownerC())return 86400;const a=ahState();return Math.max(0,AHFREE+(vipLv()>=5?1800:0)+a.x-a.u)}
+const AUTOLV=10;
 function autoToggle(force){if(AUTO.on&&force!==true){AUTO.on=false;AUTO.tgt=null;toast('Otomatik av kapandı');autoBtn();return}
+ if(P&&P.lv<AUTOLV&&!ownerC()){toast('🔒 Oto Av '+AUTOLV+'. seviyede açılır — önce kendin savaşmayı öğren!',true,'#ffd86b');return}
  if(ARENA||HALL||DMAP){toast('Burada otomatik av kullanılamaz');return}
  if(GEV){AUTO.on=true;AUTO.tgt=null;toast('Otomatik av açık · etkinlikte süre harcamaz',false,'#7cf07c');autoBtn();return}
  if(ahLeft()<=0){openAutoShop();return}AUTO.on=true;AUTO.tgt=null;AUTO.home={x:P.x,y:P.y};toast('Otomatik av açık · '+Math.ceil(ahLeft()/60)+' dk',false,'#7cf07c');autoBtn()}
@@ -4675,7 +4677,7 @@ function autoStep0(dt){
  P.face=Math.atan2(t.y-P.y,t.x-P.x);basicAttack();
  for(let i=0;i<5;i++){const sk=SKILLS[P.cls][i];if(!sk||sk.off||P.lv<sk.lv||P.cds[i]>0)continue;if(P.mp<skCost(sk)+maxMp()*.12)continue;useSkill(i,true);break}
  return null}
-function autoBtn(){if(AUTO.on)tutSet('a');const b=$('bHunt');if(!b)return;{const r=$('bRun').getBoundingClientRect();if(r.height){b.style.left=r.left+'px';b.style.top=(r.bottom+8)+'px';const e=$('bEvt');if(e){e.style.left=r.left+'px';e.style.top=(r.bottom+16+r.height)+'px';{const mb=$('bMnt');if(mb&&P){const has=(P.mnt||[]).length>0;if(mb._has!==has){mb._has=has;mb.classList.toggle('off',!has);setTimeout(layoutCtrl,0)}mb.classList.toggle('on',!!P.mntE);}{const dg=$('bDg');if(dg&&P){dg.style.left=r.left+'px';dg.style.top=(r.bottom+24+r.height*2)+'px';const n=dgLeft(),hv=n<99&&((P.lv>=DGLV&&n>0)||evLeft('gold')>0||evLeft('xp')>0),dh='<span>🏰</span><span>Zindan'+(P.lv>=DGLV&&n>0&&n<99?' · '+n:'')+'</span>'+(hv?'<i class="dot"></i>':'');if(dg._h!==dh){dg._h=dh;dg.innerHTML=dh}}}if(mb&&P){const ml='<span>🐎</span><span>'+(P.mntE?'İn':'Bin')+'</span>';if(mb._h!==ml){mb._h=ml;mb.innerHTML=ml}}}const dot=evtDot(),eh='<span>🎁</span><span>Etkinlikler</span>'+(dot?'<i class="dot"></i>':'');if(e._h!==eh){e._h=eh;e.innerHTML=eh;e.classList.toggle('ping',dot)}}}}b.classList.toggle('on',AUTO.on);const hh='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span>'+(AUTO.on?'Oto Av · '+Math.ceil(ahLeft()/60)+' dk':'Oto Av')+'</span>';if(b._h!==hh){b._h=hh;b.innerHTML=hh}}
+function autoBtn(){if(AUTO.on)tutSet('a');const b=$('bHunt');if(!b)return;{const r=$('bRun').getBoundingClientRect();if(r.height){b.style.left=r.left+'px';b.style.top=(r.bottom+8)+'px';const e=$('bEvt');if(e){const evOn=!P||P.lv>=5;if(e._on!==evOn){e._on=evOn;e.style.display=evOn?'':'none'}e.style.left=r.left+'px';e.style.top=(r.bottom+16+r.height)+'px';{const mb=$('bMnt');if(mb&&P){const has=(P.mnt||[]).length>0;if(mb._has!==has){mb._has=has;mb.classList.toggle('off',!has);setTimeout(layoutCtrl,0)}mb.classList.toggle('on',!!P.mntE);}{const dg=$('bDg');if(dg&&P){const dgOn=P.lv>=8,evOn=P.lv>=5;if(dg._on!==dgOn){dg._on=dgOn;dg.style.display=dgOn?'':'none'}dg.style.left=r.left+'px';dg.style.top=(evOn?(r.bottom+24+r.height*2):(r.bottom+16+r.height))+'px';const n=dgLeft(),hv=n<99&&((P.lv>=DGLV&&n>0)||evLeft('gold')>0||evLeft('xp')>0),dh='<span>🏰</span><span>Zindan'+(P.lv>=DGLV&&n>0&&n<99?' · '+n:'')+'</span>'+(hv?'<i class="dot"></i>':'');if(dg._h!==dh){dg._h=dh;dg.innerHTML=dh}}}if(mb&&P){const ml='<span>🐎</span><span>'+(P.mntE?'İn':'Bin')+'</span>';if(mb._h!==ml){mb._h=ml;mb.innerHTML=ml}}}const dot=evtDot(),eh='<span>🎁</span><span>Etkinlikler</span>'+(dot?'<i class="dot"></i>':'');if(e._h!==eh){e._h=eh;e.innerHTML=eh;e.classList.toggle('ping',dot)}}}}b.classList.toggle('on',AUTO.on);const hh='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span>'+(AUTO.on?'Oto Av · '+Math.ceil(ahLeft()/60)+' dk':(P&&P.lv<AUTOLV&&!ownerC()?'🔒 Oto Av · Lv '+AUTOLV:'Oto Av'))+'</span>';if(b._h!==hh){b._h=hh;b.innerHTML=hh}}
 function openAutoShop(){const a=ahState(),can=ADS.ready();openModal('Otomatik Av','<p>Otomatik av canavarları senin yerine bulur, vurur, becerilerini kullanır ve yerdeki eşyaları toplar. Patronlara saldırmaz. Canın azalınca iksir içer; iksir biterse durur.</p><div class="row"><span>Bugün kalan süre<br><span class="dim">Her gün '+(AHFREE/60)+' dk ücretsiz</span></span><b>'+Math.ceil(ahLeft()/60)+' dk</b></div>'+
  '<div class="row"><span>+30 dk ek süre<br><span class="dim">Kısa bir reklam izle'+(a.x>=7200?' · bugünkü sınır doldu':'')+'</span></span><button class="btn gold sm" data-act="ahad"'+(can&&a.x<7200?'':' disabled')+'>🎬 İzle</button></div>'+
  (ahLeft()>0?'<div class="btns"><button class="btn gold" data-act="ahon">'+(AUTO.on?'Durdur':'Başlat')+'</button></div>':''),'auto')}
@@ -5070,7 +5072,9 @@ function infoHtml(){return `<div class="help info">
 </ul>
 <p class="dim">Kurallara uymayan hesaplar uyarı yapılmadan kapatılabilir.</p>
 </div>`}
-function openInfo(first){openModal(first?'Hoş geldin!':'Rehber ve Kurallar',infoHtml()+'<div class="btns"><button class="btn gold" data-act="infok">'+(first?'Okudum, kurallara uyacağım':'Tamam')+'</button></div>','info',true)}
+/* v7.10: ilk girişte kısa karşılama — uzun rehber Menü'de */
+function infoShort(){return '<div class="help info"><p style="font-size:15px;margin:2px 0 10px">Kısaca bilmen gerekenler:</p><p>🏃 <b>Yürü:</b> ekranın sol tarafına dokunup sürükle.</p><p>🗡️ <b>Saldır:</b> sağdaki büyük düğmeye bas; yanındaki düğmeler becerilerin.</p><p>🏘️ <b>Köy güvenli:</b> NPC\'ye yaklaşıp <b>Konuş</b>\'a bas.</p><p>📜 <b>Görevi takip et:</b> sol üstteki görev ve sarı rehber seni adım adım yönlendirir.</p><p class="dim" style="font-size:12px;margin-top:10px">⚠️ Hile, küfür ve hesap satışı yasaktır. Ayrıntılı rehber ve kurallar: <b>Menü → 📖 Rehber ve Kurallar</b></p></div>'}
+function openInfo(first){openModal(first?'Hoş geldin!':'Rehber ve Kurallar',(first?infoShort():infoHtml())+'<div class="btns"><button class="btn gold" data-act="infok">'+(first?'Okudum, kurallara uyacağım':'Tamam')+'</button></div>','info',true)}
 function infoPend(){try{return(+localStorage.getItem('ejder_info')||0)<INFOV}catch(e){return false}}
 function infoCheck(){let seen=0;try{seen=+localStorage.getItem('ejder_info')||0}catch(e){}if(seen>=INFOV)return;if(!running||$('modal').classList.contains('on')){setTimeout(infoCheck,1000);return}openInfo(true)}
 function closeModal(){if(curModal==='chat'&&typeof SOC!=='undefined'&&Date.now()-(SOC.sentAt||0)<20000){tkUntil=Math.max(tkUntil,Date.now()+5000);setTimeout(chatTick,60)}bulk=null;$('modal').classList.remove('on');paused=false;MODN=-1;resetArm=false;junkArm=0;resetStArm=false;lastUp='';curModal='';combSel=[];petArm=-1;sel=null}
@@ -5166,11 +5170,11 @@ function openShop(msg){const ph=potPrice('H'),pm=potPrice('M'),bp=boxPrice(),dl=
  const act=[];if(P.charm>gNow())act.push('🍀 Şans '+Math.ceil((P.charm-gNow())/6e4)+' dk');if(xchOn())act.push('✨ EXP +%'+Math.round(xchOn()*100)+' · '+Math.ceil((P.xch.u-gNow())/6e4)+' dk');
  openModal('Tüccar','<div class="tshd"><span>🪙 <b>'+fmt(P.gold)+'</b></span><span>💜 <b>'+fmt(P.melmas|0)+'</b> mor elmas</span><span>📜 '+P.scroll+' · 🔮 '+(P.efs|0)+' · 💠 '+(P.shards|0)+'</span></div>'+(act.length?'<p class="up" style="margin:4px 0;font-size:12.5px">Aktif: '+act.join(' · ')+'</p>':'')+
  '<div class="tslnk"><button class="btn sm gold" data-act="market">⚖️ Oyuncu Pazarı</button><button class="btn sm gold" data-act="cosOpen">👘 Kostümler</button><button class="btn sm gold" data-act="elmas">💎 Elmas Dükkânı</button></div>'+
- '<h4 class="gh">🔥 Günün Fırsatı <span class="dim" style="font-weight:400;font-size:12px">· %30 indirim'+(ds>=3?' (bugünkü 3 hakkın doldu)':' · '+(3-ds)+' adet kaldı')+' · yenilenmesine '+tsLeft()+'</span></h4>'+tsCard(dl)+
- '<h4 class="gh">🧪 İksirler <span class="dim" style="font-weight:400;font-size:12px">· altın</span></h4>'+
+  '<h4 class="gh">🧪 İksirler <span class="dim" style="font-weight:400;font-size:12px">· altın</span></h4>'+
  '<div class="row"><span>❤️ HP İksiri (%40) · elinde '+P.potH+'</span><button class="btn sm pb" data-act="bH1"'+(P.gold<ph?' disabled':'')+'><b>1</b><small>'+fmt(ph)+'</small></button><button class="btn sm pb" data-act="bH10"'+(P.gold<ph*10?' disabled':'')+'><b>10</b><small>'+fmt(ph*10)+'</small></button></div>'+
  '<div class="row"><span>💙 SP İksiri (%50) · elinde '+P.potM+'</span><button class="btn sm pb" data-act="bM1"'+(P.gold<pm?' disabled':'')+'><b>1</b><small>'+fmt(pm)+'</small></button><button class="btn sm pb" data-act="bM10"'+(P.gold<pm*10?' disabled':'')+'><b>10</b><small>'+fmt(pm*10)+'</small></button></div>'+
  '<div class="row"><span>🎁 Gizemli Sandık<br><span class="dim">Rastgele eşya · nadiren efsanevi</span></span><button class="btn sm" data-act="box"'+(P.gold<bp||P.bag.length>=BAG?' disabled':'')+'>'+fmt(bp)+' altın</button></div>'+
+ '<h4 class="gh">🔥 Günün Fırsatı <span class="dim" style="font-weight:400;font-size:12px">· %30 indirim'+(ds>=3?' (bugünkü 3 hakkın doldu)':' · '+(3-ds)+' adet kaldı')+' · yenilenmesine '+tsLeft()+'</span></h4>'+tsCard(dl)+((P.melmas|0)<1?'<p class="dim" style="font-size:12px;margin:2px 0 6px">💜 Mor elmas; günlük görevlerden, etkinliklerden, Ruh Taşlarından ve Elmas Dükkânı\'ndan kazanılır.</p>':'')+
  '<h4 class="gh">✨ Tılsımlar ve Parşömenler <span class="dim" style="font-weight:400;font-size:12px">· mor elmas</span></h4><div class="tsg">'+TSHOP.map(tsCard).join('')+'</div>'+
  '<p class="res">'+(msg||'')+'</p>','tuccar')}
 const charmPrice=()=>Math.round(600+P.lv*70);
@@ -5233,9 +5237,9 @@ function upgrade(s){const it=P.eq[s];if(!it||it.p>=12||it.r<4)return;const c=upC
  else if(it.p>=5){it.p--;lastUp='<span class="dn">Başarısız! '+itemName(it)+' seviyesine düştü.</span>';SFX.upbad();vib(120)}
  else{lastUp='<span class="dn">Başarısız oldu ama eşya zarar görmedi.</span>';SFX.upbad()}
  recalc();save();openSmith()}
-function claim(){const q=QUESTS[P.quest];if(!q||P.qProg<q.n||q.map!==P.map)return;P.gold+=q.gold;if(q.potH)P.potH+=q.potH;if(q.potM)P.potM+=q.potM;if(q.shards)P.shards+=q.shards;if(q.egg)P.eggs+=q.egg;
+function claim(fromQ){const q=QUESTS[P.quest];if(!q||P.qProg<q.n)return;P.gold+=q.gold;if(q.potH)P.potH+=q.potH;if(q.potM)P.potM+=q.potM;if(q.shards)P.shards+=q.shards;if(q.egg)P.eggs+=q.egg;
  if(q.item!=null){const it=mkItem(randSlot(),0,q.item,P.cls,Math.max(MAPS[q.map].lv,P.lv-rndi(0,4)));if(P.bag.length<BAG){P.bag.push(it);P.newItem=true}else DROPS.push({x:P.x+20,y:P.y,k:'item',it,t:300});SFX.item(it.r)}
- gainXp(q.xp);P.quest++;P.qProg=0;toast('Görev ödülü alındı!');save();openMuhtar()}
+ gainXp(q.xp);P.quest++;P.qProg=0;toast('Görev ödülü alındı!');save();if(fromQ)openQuest();else openMuhtar()}
 /* simyacı: 3 aynı nadirlik (Mavi/Mor/Sarı) -> 1 üst nadirlik */
 const combCost=(t,r)=>Math.round(90*Math.pow(t+1,1.85)*Math.pow(r-1,1.6));
 const CBURN={3:25,4:35,5:45,6:50},RBOW_CH=8;
@@ -5524,7 +5528,7 @@ $('modal').addEventListener('click',ev=>{if(!modalDown&&(Date.now()-cvDownAt<900
  case'hatch':hatch(curModal==='petci');break;case'hatchAll':hatchAll();break;case'petBulk':petBulk(k);break;
  case'peton':{const i=+k;if(P.pet<0)P.pet=i;else if(P.pet2<0||P.pet2==null)P.pet2=i;else P.pet2=i;if(P.pet2===P.pet)P.pet2=-1;recalc();save();openPets(curModal==='petci',petsOn().length>1?'<span class="up">İki petin de yanında!</span>':'');break}case'petoff':{const i=+k;if(P.pet===i){P.pet=P.pet2>=0?P.pet2:-1;P.pet2=-1}else if(P.pet2===i)P.pet2=-1;recalc();save();openPets(curModal==='petci');break}
  case'petrel':{const i=+k;if(petArm!==i){petArm=i;openPets(true)}else{P.pets.splice(i,1);if(P.pet2===i)P.pet2=-1;else if(P.pet2>i)P.pet2--;if(P.pet===i){P.pet=P.pet2;P.pet2=-1}else if(P.pet>i)P.pet--;petArm=-1;recalc();save();openPets(true,'Pet serbest bırakıldı.')}break}
- case'bench':benchStart();break;case'warp':if(HALL&&HALL.sea){const wi=+k;closeModal();hallLeave();if(wi!==P.map)setTimeout(()=>warpV(wi),60);break}warpV(+k);break;
+ case'bench':benchStart();break;case'qclaim':claim(true);break;case'warp':if(HALL&&HALL.sea){const wi=+k;closeModal();hallLeave();if(wi!==P.map)setTimeout(()=>warpV(wi),60);break}warpV(+k);break;
  case'rank':openRank();break;case'hall':closeModal();hallEnter();break;case'social':if(CLOUD.user){if(!SOC.on)SOC.start();openSocial()}else openChat();break;case'arena':openArena();break;case'arfind':arFind();break;case'arfight':arenaStart(+k);break;case'snext':storyI++;renderStory();break;case'story':openStoryList();break;
  case'sread':{const[kk,ii]=k.split(':'),i=+ii;const pg=kk==='intro'?STORY.intro:kk==='end'?STORY.end:kk==='ch'?STORY.ch[i]:STORY.boss[i];closeModal();showStory(pg);break}
  case'ghost':{if(!meStaff())break;SET.ghost=!SET.ghost;saveSet();if(SET.ghost){worldLeave();if(SOC.on)RT.del('online/'+SOC.me).catch(()=>{});if(HALL)RT.del('hall/'+SOC.me).catch(()=>{});toast('Görünmez moddasın: diğer oyuncular seni göremez')}else{if(HALL){HALL.ghosted=false;HALL.needFull=true}onlT=0;toast('Görünür moddasın')}openGameMenu();break}
