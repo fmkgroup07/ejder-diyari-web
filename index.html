@@ -307,6 +307,7 @@ body.compact .btn{min-height:38px}
 .hrtab{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.hrtab .btn{flex:1 1 auto}
 .tshd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 10px;border:1px solid #b08a4866;border-radius:10px;background:#0006;font-size:13px}.tslnk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tslnk .btn{flex:1 1 0;min-width:0;white-space:nowrap}.tsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}.tsc{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid #b08a4855;border-radius:10px;background:linear-gradient(#2c2014,#1a120b)}.tsc.deal{border-color:#ff9a3a;box-shadow:0 0 14px #ff8a2a44;background:linear-gradient(#3a2410,#1e130a)}.tsi{font-size:24px;width:34px;text-align:center;flex:none}.tst{flex:1;min-width:0;font-size:13px;line-height:1.25}.tst em{font-style:normal;font-size:9.5px;font-weight:900;color:#1a0f05;background:#ffcf4a;border-radius:4px;padding:1px 4px;margin-left:5px;vertical-align:2px}.tsc .btn{flex:none;white-space:nowrap}.tsc s{opacity:.6;font-weight:400;margin-right:5px}
 /* v6.80: çanta hücre animasyonları hafifletildi (her karede yeniden boyama yapıyordu) */.cell.r3::after,.cell.r4::after{animation:none!important;display:none}.cell.r5{animation:none!important;box-shadow:0 0 8px rgba(255,60,40,.55)}.cell.r5 svg,.cell.r4 svg{filter:none!important}body.tablet .cell.r5::after,body.zayif .cell.r5::after{display:none}body.tablet .cell.r6 svg,body.zayif .cell.r6 svg{animation:none!important}body.zayif .cell.r6{animation:none!important}
+/* v6.84: oyun ekranında sürekli yeniden boyatan animasyonlar kapatıldı (sabit parlama) */body.ingame #hud #xp>div{animation:none!important}body.ingame #bTalk{animation:none!important;box-shadow:0 0 14px rgba(255,200,80,.45)}body.ingame #upgB{animation:none!important;box-shadow:0 0 14px #ffc84099}body.ingame #bEvt.ping{animation:none!important;box-shadow:0 0 12px #ff6a6aaa}body.ingame #bLoot2{animation:none!important}
 #upgB{position:fixed;z-index:30;transform:translateY(-50%);padding:7px 12px;border-radius:999px;border:1px solid #ffd86b;background:linear-gradient(#5a4210,#2e2008);color:#ffe9a0;font:800 12.5px Inter,sans-serif;box-shadow:0 0 12px #ffc84088;animation:upgP 1.4s ease-in-out infinite;white-space:nowrap}@keyframes upgP{50%{box-shadow:0 0 20px #ffd86bcc}}
 #mcard.fit{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);max-height:none}
 body.tablet .card{max-height:100%!important}body.tablet #mcard.fit{height:100%!important}body.fold .card:not(.wide){width:min(calc(680px / var(--mz,1)),100%)}body.fold #mcard{max-width:none!important}
@@ -3540,7 +3541,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.83',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.84',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5503,7 +5504,8 @@ setInterval(()=>{const sec=(performance.now()-t0)/1000,fps=n/sec;reset();
  if(RESUMEAT&&performance.now()-RESUMEAT<20000){if(performance.now()-RESUMEAT<5500){low=0;return}if(fps<30&&!P.dead){if(++low>=2){low=0;RESUMEAT=0;try{sessionStorage.setItem('ed_resume','1');save();CLOUD.pushNow()}catch(e){}toast('Oyun tazeleniyor…',true,'#ffd86b');setTimeout(()=>{try{save()}catch(e){}location.reload()},900)}}else low=0;return}
  if(fps>peak)peak=fps;
  if(GFX.weak||peak<50||fps>=25){low=0;return}
- low++;
+ low++;if(low===3)try{wdSnap(fps)}catch(e){}
+ if(typeof PREC!=='undefined'&&PREC.on){if(low>=4)low=3;return}/* v6.84: kayıt sürerken yeniden başlatma yok */
  if(low===2){try{resize()}catch(e){}return}
  if(low<4)return;
  if(P.dead||GEV||ARENA||(typeof ISV!=='undefined'&&ISV)||(typeof DMAP!=='undefined'&&DMAP)||(typeof DUEL!=='undefined'&&DUEL))return;
@@ -5526,6 +5528,14 @@ const PREC={on:false,t0:0,end:0,fr:[],ev:[],lo:[],ob:null,lastMem:0,gc:0,sec:[0,
 function precEv(c,v){if(!PREC.on)return;PREC.ev.push([Math.round((performance.now()-PREC.t0)*10)/10,c,v==null?'':v])}
 function precFrame(raw,cost,u,r,h){if(!PREC.on)return;const now=performance.now();let mem=0;try{mem=performance.memory?performance.memory.usedJSHeapSize:0}catch(e){}let g=0;if(mem&&PREC.lastMem&&mem<PREC.lastMem-262144){g=Math.round((PREC.lastMem-mem)/1024);PREC.gc++}if(mem)PREC.lastMem=mem;
  const S=PREC.sec;PREC.fr.push([Math.round((now-PREC.t0)*10)/10,Math.round(raw*10)/10,Math.round(cost*10)/10,Math.round(u*10)/10,Math.round(r*10)/10,Math.round(h*10)/10,E.length,PT.length,g,S.map(x=>Math.round(x*10)/10),PREC.fb,Math.round(PREC.fbm*10)/10,TX.length,FX.length,DROPS.length]);for(let i=0;i<9;i++){PREC.tot[i]+=S[i];S[i]=0}PREC.fbt+=PREC.fb;PREC.fbmt+=PREC.fbm;PREC.fb=0;PREC.fbm=0;if(now>PREC.end)precStop()}
+/* v6.84: FPS çökünce otomatik teşhis kaydı (perf/<uid>/w...) ve yarım kalan performans kaydını sonraki açılışta gönderme */
+function wdSnap(fps){const me=SOC.me||(CLOUD.user&&CLOUD.user.uid);if(!me)return;const now=performance.now();let cv=0;try{cv=document.querySelectorAll('canvas').length}catch(e){}
+ const r={v:VER,at:Date.now(),fps:Math.round(fps*10)/10,up:Math.round(now/1000),map:P?P.map:-1,lv:P?P.lv:0,q:GFX.q,ld:!!GFX.ld,rs:+(GFX.rs||1).toFixed(2),dpr:+(DPR||0).toFixed(2),vw:[W,H],last:GFX.last||null,cap:GFX.capNow||0,fpsSet:SET.fps||0,eco:!!SET.eco,
+  n:{E:E.length,PT:PT.length,FX:FX.length,TX:TX.length,DR:DROPS.length,PJ:(PROJ||[]).length,EP:(EPROJ||[]).length,TE:TELE.length,oth:WP?Object.keys(WP.others||{}).length:0,spc:typeof SPC!=='undefined'?SPC.size:-1,cv,dom:document.getElementsByTagName('*').length},
+  mem:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):-1,modal:curModal||'',auto:!!(AUTO&&AUTO.on),hall:!!HALL,ua:navigator.userAgent.slice(0,120)};
+ const k=new Date().toISOString().replace(/[-:T]/g,'').slice(0,12);RT.put('perf/'+me+'/w'+k,r).catch(()=>{})}
+function perfResend(){try{const k=localStorage.getItem('ed_perfq'),j=localStorage.getItem('ejder_perf');const me=SOC.me||(CLOUD.user&&CLOUD.user.uid);if(!k||!j||!me)return;RT.put('perf/'+me+'/'+k,JSON.parse(j)).then(()=>{localStorage.removeItem('ed_perfq');toast('Yarım kalan performans kaydı gönderildi ✓',true,'#7cf07c')}).catch(()=>{})}catch(e){}}
+setInterval(()=>{if(running&&P&&(SOC.me||CLOUD.user))perfResend()},20000);
 function precStart(sec){if(PREC.on)return;Object.assign(PREC,{on:true,t0:performance.now(),end:performance.now()+sec*1000,fr:[],ev:[],lo:[],lastMem:0,gc:0,sec:[0,0,0,0,0,0,0,0,0],fb:0,fbm:0,tot:[0,0,0,0,0,0,0,0,0],fbt:0,fbmt:0});
  try{PREC.ob=new PerformanceObserver(l=>{for(const x of l.getEntries()){if(!PREC.on)continue;PREC.lo.push({t:Math.round(x.startTime-PREC.t0),d:Math.round(x.duration),b:Math.round(x.blockingDuration||0),rs:x.renderStart?Math.round(x.renderStart-x.startTime):-1,ls:x.styleAndLayoutStart?Math.round(x.styleAndLayoutStart-x.startTime):-1,sc:(x.scripts||[]).slice(0,4).map(c=>[(c.sourceFunctionName||c.invoker||'?').slice(0,40),Math.round(c.duration),c.sourceCharPosition|0])})}});PREC.ob.observe({type:'long-animation-frame',buffered:false})}catch(e){PREC.ob=null}
  toast('⏺ Performans kaydı başladı ('+sec+' sn) — normal oyna',true,'#7cf07c')}
@@ -5541,7 +5551,7 @@ function precStop(){if(!PREC.on)return;PREC.on=false;try{if(PREC.ob)PREC.ob.disc
   spk:spk.slice(0,40).map(f=>({t:f[0],dt:f[1],js:f[2],u:f[3],r:f[4],h:f[5],e:f[6],pt:f[7],gc:f[8],s:f[9].join(' '),b:f[10]+'/'+f[11],ev:evAround(f[0],f[1]).slice(0,10).join(' ')})),lo:PREC.lo.slice(0,60),
   hist:[0,12,18,25,34,50,80,1e9].slice(0,-1).map((a,i,ar)=>dts.filter(x=>x>=a&&x<[12,18,25,34,50,80,1e9][i]).length)};
  const msg='Kayıt bitti: '+F.length+' kare, ortanca '+rep.dt.p50+' ms, takılma '+spk.length+' (en uzun '+rep.dt.max+' ms)';
- try{const k=new Date().toISOString().replace(/[-:T]/g,'').slice(0,12);const me=SOC.me||(CLOUD.user&&CLOUD.user.uid);if(me)RT.put('perf/'+me+'/'+k,rep).then(()=>toast(msg+' · gönderildi ✓',true,'#7cf07c')).catch(e=>toast(msg+' · gönderilemedi ('+String(e.message||e).slice(0,30)+')',true,'#ff8a6a'));else toast(msg+' · (çevrimdışı, gönderilmedi)',true,'#ffb35c')}catch(e){}
+ try{const k=new Date().toISOString().replace(/[-:T]/g,'').slice(0,12);const me=SOC.me||(CLOUD.user&&CLOUD.user.uid);try{localStorage.setItem('ed_perfq',k)}catch(e){}if(me)RT.put('perf/'+me+'/'+k,rep).then(()=>{try{localStorage.removeItem('ed_perfq')}catch(e){}toast(msg+' · gönderildi ✓',true,'#7cf07c')}).catch(e=>toast(msg+' · gönderilemedi ('+String(e.message||e).slice(0,30)+')',true,'#ff8a6a'));else toast(msg+' · (çevrimdışı, gönderilmedi)',true,'#ffb35c')}catch(e){}
  try{localStorage.setItem('ejder_perf',JSON.stringify(rep).slice(0,200000))}catch(e){}}
 requestAnimationFrame(loop);
 
