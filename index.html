@@ -645,7 +645,9 @@ const SKMAX=20,SKSTEP=2;
 const skMul=L=>1+.07*(L-1);
 function emptySk(){return{a:[1,1,1,1,1],p:[0,0,0,0]}}
 /* bir sonraki beceri seviyesi için gereken karakter seviyesi */
-const skNeedA=(sk,L)=>sk.lv+L*SKSTEP,skNeedP=(ps,L)=>ps.lv+L*SKSTEP;
+/* v6.91: beceri seviyeleri karakter seviyesine orantılı: ilk seviye becerinin açıldığı seviyede, 20. seviye Lv 280'de açılır */
+const SKTOP=280,skStep=b=>Math.max(2,(SKTOP-b)/(SKMAX-1)),skNeedA=(sk,L)=>Math.ceil(sk.lv+L*skStep(sk.lv)),skNeedP=(ps,L)=>Math.ceil(ps.lv+L*skStep(ps.lv));
+function skClamp(c){if(!c||!c.sk||!SKILLS[c.cls])return;let ch=0;SKILLS[c.cls].forEach((sk,i)=>{let L=c.sk.a[i]|0;while(L>1&&c.lv<skNeedA(sk,L-1)){L--;ch=1}if(c.sk.a[i]!==L&&c.sk.a[i]!=null)c.sk.a[i]=Math.max(1,L)});(PASS[c.cls]||[]).forEach((ps,i)=>{let L=c.sk.p[i]|0;while(L>0&&c.lv<skNeedP(ps,L-1)){L--;ch=1}if(c.sk.p[i]!=null)c.sk.p[i]=L});return ch}
 function skSpent(c){let n=0;SKILLS[c.cls].forEach((x,i)=>{if(c.lv>=x.lv)n+=c.sk.a[i]-1});PASS[c.cls].forEach((x,i)=>n+=c.sk.p[i]);return n}
 const skPts=c=>Math.max(0,(c.lv-1)-skSpent(c));
 
@@ -882,7 +884,7 @@ function attachRuntime(c){vProtect(c);Object.assign(c,{r:15,face:0,hp:1,mp:1,atk
 function gearEff(ch){let n=0,t=0;for(const s of SLOTS){if(s==='kalkan'&&ch.cls!=='savasci')continue;const it=ch.eq[s];n++;t+=it?(it.lv||tierReq(it.t))+(it.r|0)*4+((it.tr|0)>1?(it.tr-1)*7:0)+(it.p|0)*1.5:1}return n?t/n:1}
 function gearGap(lv){if(!P||P.lv<10)return 0;return Math.max(0,lv-(P.geff||1)-((P.map|0)<2?8:3))}
 let GGT=0;function gearWarn(e){const g=gearGap(e.lv);if(g<=0||time-GGT<240)return;GGT=time;toast('⚠️ Eşyaların bu canavarlar için zayıf (eşya gücü '+Math.round(P.geff)+', canavar Sv '+e.lv+'). Daha az hasar verip daha çok alıyorsun. Demirci\'de güçlendir ya da yeni eşya yap!',true,'#ffb35c')}
-function recalc(){try{BAG=bagMax()}catch(e){}S=calcStats(P);try{P.geff=gearEff(P)}catch(e){P.geff=P.lv}if(P.hp>S.hp)P.hp=S.hp;if(P.mp>S.sp)P.mp=S.sp}
+function recalc(){try{BAG=bagMax()}catch(e){}try{skClamp(P)}catch(e){}S=calcStats(P);try{P.geff=gearEff(P)}catch(e){P.geff=P.lv}if(P.hp>S.hp)P.hp=S.hp;if(P.mp>S.sp)P.mp=S.sp}
 const maxHp=()=>S.hp,maxMp=()=>S.sp;
 const mainKind=()=>CLS[P.cls].kind;
 function pAtt(){const rg=P.buf.rage>0?(P.buf.rageM||1.3):1;return{atk:S.atk*rg,matk:S.matk*rg,crit:Math.min(90,S.crit+(P.buf.eagle>0?(P.buf.eagleC||25):0)),critd:S.critd,pen:S.pen,mdmg:S.mdmg,pvp:S.pvp}}
@@ -3664,7 +3666,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.90',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.91',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5373,7 +5375,7 @@ function openSkills(){tutSet('s');const sks=SKILLS[P.cls],pas=PASS[P.cls],pts=sk
   h+=skRowHtml('a',i,sk.f,(i+1)+'. '+sk.n,L,SKMAX,lk?sk.d:cur,next,lk?sk.lv:skNeedA(sk,L),lk)});
  h+='</div><div><h4 class="skh">Pasif beceriler</h4>';
  pas.forEach((ps,i)=>{const L=P.sk.p[i],lk=P.lv<ps.lv;h+=skRowHtml('p',i,ps.ic,ps.n,L,SKMAX,L?pasTxt(ps,L):pasTxt(ps,1)+' / seviye',L?pasTxt(ps,L+1):'',skNeedP(ps,L),lk)});
- h+='<p class="dim">Bir becerinin sonraki seviyesi, karakterin her '+SKSTEP+' seviyesinde bir açılır. Puanlar yalnızca açık olan seviyelere harcanabilir.</p><div class="btns"><button class="btn sm" data-act="skreset"'+(spent<1||P.gold<rc?' disabled':'')+'>'+(resetStArm?'Emin misin?':'Becerileri sıfırla · '+fmt(rc))+'</button></div></div></div>';
+ h+='<p class="dim">Becerilerin seviyeleri karakter seviyene orantılı açılır; 20. seviyeye Lv 280 civarında ulaşılır. Puanlar yalnızca açık olan seviyelere harcanabilir.</p><div class="btns"><button class="btn sm" data-act="skreset"'+(spent<1||P.gold<rc?' disabled':'')+'>'+(resetStArm?'Emin misin?':'Becerileri sıfırla · '+fmt(rc))+'</button></div></div></div>';
  openModal('Beceriler',h,'skills',true)}
 function skUp(k){const kind=k[0],i=+k.slice(1);if(skPts(P)<1)return;
  if(kind==='a'){const sk=SKILLS[P.cls][i];if(!sk||P.lv<sk.lv||P.sk.a[i]>=SKMAX||P.lv<skNeedA(sk,P.sk.a[i]))return;P.sk.a[i]++}
