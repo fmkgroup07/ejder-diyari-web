@@ -3706,7 +3706,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.00',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.01',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5484,6 +5484,7 @@ $('modal').addEventListener('pointerdown',ev=>{modalDown=true;MTAP.el=ev.target.
 const MTAP={el:null,t:0,x:0,y:0,pend:0};
 $('modal').addEventListener('pointerup',ev=>{const el=MTAP.el;MTAP.el=null;if(!el||!el.isConnected)return;const up=ev.target.closest&&ev.target.closest('[data-act],#mx,.x,button');if(up!==el||Math.hypot(ev.clientX-MTAP.x,ev.clientY-MTAP.y)>14)return;clearTimeout(MTAP.pend);MTAP.got=false;MTAP.pend=setTimeout(()=>{if(!MTAP.got&&el.isConnected&&!el.disabled)el.click()},380)},true);
 $('modal').addEventListener('click',()=>{MTAP.got=true;clearTimeout(MTAP.pend)},true);
+/* v7.01: aynı yedek ana menü için de (ekran yansıtma/yavaş dokunuşta 'Devam Et' tepki vermiyordu) */(function(){const r=$('menub');if(!r)return;const T={el:null,t:0,x:0,y:0,p:0,g:false};r.addEventListener('pointerdown',ev=>{T.el=ev.target.closest&&ev.target.closest('[data-act],[data-m],button');T.x=ev.clientX;T.y=ev.clientY},true);r.addEventListener('pointerup',ev=>{const el=T.el;T.el=null;if(!el||!el.isConnected)return;const up=ev.target.closest&&ev.target.closest('[data-act],[data-m],button');if(up!==el||Math.hypot(ev.clientX-T.x,ev.clientY-T.y)>14)return;clearTimeout(T.p);T.g=false;T.p=setTimeout(()=>{if(!T.g&&el.isConnected&&!el.disabled)el.click()},380)},true);r.addEventListener('click',()=>{T.g=true;clearTimeout(T.p)},true)})();
 $('modal').addEventListener('click',ev=>{if(!modalDown&&(Date.now()-cvDownAt<900||Date.now()-HUDT<1500))return;if(ev.target.id==='modal'){if(curModal!=='story')closeModal();return}const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,k=b.dataset.k;if(netAct(a,k,b))return;
  if(a==='tipx'){if(ev.target.closest('.tipc')&&b.classList.contains('tip'))return;sel=null;openBag();return}
  switch(a){
