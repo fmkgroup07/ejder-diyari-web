@@ -884,7 +884,7 @@ function attachRuntime(c){vProtect(c);Object.assign(c,{r:15,face:0,hp:1,mp:1,atk
 function gearEff(ch){let n=0,t=0;for(const s of SLOTS){if(s==='kalkan'&&ch.cls!=='savasci')continue;const it=ch.eq[s];n++;t+=it?(it.lv||tierReq(it.t))+(it.r|0)*4+((it.tr|0)>1?(it.tr-1)*7:0)+(it.p|0)*1.5:1}return n?t/n:1}
 function gearGap(lv){if(!P||P.lv<10)return 0;return Math.max(0,lv-(P.geff||1)-((P.map|0)<2?8:3))}
 let GGT=0;function gearWarn(e){const g=gearGap(e.lv);if(g<=0||time-GGT<240)return;GGT=time;toast('⚠️ Eşyaların bu canavarlar için zayıf (eşya gücü '+Math.round(P.geff)+', canavar Sv '+e.lv+'). Daha az hasar verip daha çok alıyorsun. Demirci\'de güçlendir ya da yeni eşya yap!',true,'#ffb35c')}
-function recalc(){try{BAG=bagMax()}catch(e){}try{skClamp(P)}catch(e){}S=calcStats(P);try{P.geff=gearEff(P)}catch(e){P.geff=P.lv}if(P.hp>S.hp)P.hp=S.hp;if(P.mp>S.sp)P.mp=S.sp}
+function recalc(){try{BAG=bagMax()}catch(e){}try{skClamp(P);stClamp(P)}catch(e){}S=calcStats(P);try{P.geff=gearEff(P)}catch(e){P.geff=P.lv}if(P.hp>S.hp)P.hp=S.hp;if(P.mp>S.sp)P.mp=S.sp}
 const maxHp=()=>S.hp,maxMp=()=>S.sp;
 const mainKind=()=>CLS[P.cls].kind;
 function pAtt(){const rg=P.buf.rage>0?(P.buf.rageM||1.3):1;return{atk:S.atk*rg,matk:S.matk*rg,crit:Math.min(90,S.crit+(P.buf.eagle>0?(P.buf.eagleC||25):0)),critd:S.critd,pen:S.pen,mdmg:S.mdmg,pvp:S.pvp}}
@@ -3666,7 +3666,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='6.91',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='6.92',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5358,8 +5358,8 @@ function openStat(){const sp=P.st,C=CLS[P.cls],L=P.lv;const rows=[
  h+='<div class="sttabs"><button class="btn sm'+(STTAB==='st'?' gold':'')+'" data-act="sttab" data-k="st">📊 Statü</button><button class="btn sm'+(STTAB==='oz'?' gold':'')+'" data-act="sttab" data-k="oz">📋 Özellikler</button></div>';
  if(STTAB==='oz'){h+=ozHtml()+'</div></div>';openModal('Karakter',h,'stat',true);drawPreview($('pv2'),P);return}
  h+='<div class="pts"><span>Dağıtılmamış puan</span><b>'+P.pts+'</b></div><div class="st4">';
- for(const[k,n,v,bd,hint]of rows)h+='<div class="st"><div class="nm"><span>'+n+'</span><span class="dim">'+sp[k]+' puan</span></div><b class="v">'+(typeof v==='string'?v:fmt(v))+'</b><div class="bd">'+bd+' · '+hint+'</div><div class="btns"><button class="btn sm" data-act="pt" data-k="'+k+'"'+(P.pts<1?' disabled':'')+'>+1</button><button class="btn sm" data-act="pt5" data-k="'+k+'"'+(P.pts<5?' disabled':'')+'>+5</button></div></div>';
- h+='</div>';
+ for(const[k,n,v,bd,hint]of rows)h+='<div class="st"><div class="nm"><span>'+n+'</span><span class="dim">'+(sp[k]|0)+' / '+stCap(P.lv)+' puan</span></div><b class="v">'+(typeof v==='string'?v:fmt(v))+'</b><div class="bd">'+bd+' · '+hint+'</div><div class="btns"><button class="btn sm" data-act="pt" data-k="'+k+'"'+(P.pts<1||(sp[k]|0)>=stCap(P.lv)?' disabled':'')+'>+1</button><button class="btn sm" data-act="pt5" data-k="'+k+'"'+(P.pts<1||(sp[k]|0)>=stCap(P.lv)?' disabled':'')+'>+5</button></div></div>';
+ h+='</div><p class="dim" style="font-size:11.5px;margin:6px 0 0">Her statüye en fazla <b>Lv × 1,4 + 5</b> puan verilebilir (şu an '+stCap(P.lv)+'). Sınır seviye atladıkça yükselir.</p>';
  h+='</div></div>';
  openModal('Karakter',h,'stat',true);drawPreview($('pv2'),P)}
 function skRowHtml(kind,i,ic,name,L,max,cur,next,need,locked){const pts=skPts(P),can=!locked&&L<max&&pts>0&&P.lv>=need;
@@ -5382,7 +5382,10 @@ function skUp(k){const kind=k[0],i=+k.slice(1);if(skPts(P)<1)return;
  else{const ps=PASS[P.cls][i];if(!ps||P.lv<ps.lv||P.sk.p[i]>=SKMAX||P.lv<skNeedP(ps,P.sk.p[i]))return;const hp=P.hp/maxHp(),mp=P.mp/maxMp();P.sk.p[i]++;recalc();P.hp=maxHp()*hp;P.mp=maxMp()*mp}
  SFX.click();save();openSkills()}
 function skReset(){const c=resetCost();if(P.gold<c||skSpent(P)<1)return;if(!resetStArm){resetStArm=true;openSkills();return}P.gold-=c;P.sk=emptySk();recalc();P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());resetStArm=false;SFX.click();save();openSkills()}
-function addPt(k,n){n=Math.min(n,P.pts);if(n<1||!(k in P.st))return;const hp=P.hp/maxHp(),mp=P.mp/maxMp();P.st[k]+=n;P.pts-=n;recalc();P.hp=maxHp()*hp;P.mp=maxMp()*mp;SFX.click();save();openStat()}
+/* v6.92: statü sınırı seviyeye bağlı: bir statüye en fazla Lv×1,4+5 puan (tek statüye yığma yerine dengeli dağıtım); fazlası iade */
+const stCap=L=>Math.floor(L*1.4)+5;
+function stClamp(c){if(!c||!c.st)return;const cap=stCap(c.lv);for(const k of['hp','sp','atk','def','mag']){const v=c.st[k]|0;if(v>cap){c.st[k]=cap;c.pts=(c.pts|0)+(v-cap)}}}
+function addPt(k,n){n=Math.min(n,P.pts,stCap(P.lv)-(P.st[k]|0));if(n<1||!(k in P.st))return;const hp=P.hp/maxHp(),mp=P.mp/maxMp();P.st[k]+=n;P.pts-=n;recalc();P.hp=maxHp()*hp;P.mp=maxMp()*mp;SFX.click();save();openStat()}
 function resetSt(){const c=resetCost();if(P.gold<c)return;const used=P.st.hp+P.st.sp+P.st.atk+P.st.def+(P.st.mag||0);P.gold-=c;P.pts+=used;P.st={hp:0,sp:0,atk:0,def:0,mag:0};recalc();resetStArm=false;save();openStat()}
 /* pets */
 const eggPrice=()=>6000*(1+Math.floor(P.lv/25));
