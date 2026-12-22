@@ -641,8 +641,8 @@ function readSafe(){const cs=getComputedStyle($('safe'));SAFE={t:parseFloat(cs.p
 
 /* ---------- data: classes ---------- */
 const CLS={
- savasci:{n:'Savaşçı',d:'Yakın dövüş ustası. Yüksek HP ve savunma, güçlü kılıç darbeleri.',g:'HP · Savunma · Saldırı',hp:[130,26],sp:[40,5],atk:[10,4.2],matk:[3,.8],def:[5,2],mdef:[3,1.2],crit:5,cd:.45,kind:'phys',tun:'#2d5fa8'},
- buyucu:{n:'Büyücü',d:'Uzaktan büyü yağdırır. Yüksek büyü gücü ve büyü hızı, düşük savunma.',g:'Büyü Gücü · Büyü Hızı',hp:[95,19],sp:[90,11],atk:[3,.8],matk:[12,2.7],def:[2,1.5],mdef:[5,2],crit:6,cd:.55,kind:'mag',tun:'#5a3a9a'},
+ savasci:{n:'Savaşçı',d:'Yakın dövüş ustası. En yüksek HP ve savunma, alan darbeleriyle kalabalığı dağıtır.',g:'HP · Savunma · Saldırı',hp:[130,26],sp:[40,5],atk:[10,4.2],matk:[3,.8],def:[5,2],mdef:[3,1.2],crit:5,cd:.45,kind:'phys',tun:'#2d5fa8'},
+ buyucu:{n:'Büyücü',d:'Uzaktan büyü yağdırır. Oyunun en yüksek büyü hasarı ve alan büyüleri, düşük savunma.',g:'Büyü Gücü · Büyü Hızı',hp:[95,19],sp:[90,11],atk:[3,.8],matk:[13,5.4],def:[2,1.5],mdef:[5,2],crit:6,cd:.55,kind:'mag',tun:'#5a3a9a'},
  ninja:{n:'Ninja',d:'Gölgelerden saldıran çevik suikastçı. Çok hızlı hançer darbeleri, yüksek kritik ve kaçınma.',g:'Kritik · Kaçınma · Hız',hp:[124,23.3],sp:[55,6],atk:[11,4.7],matk:[3,.8],def:[3,1.5],mdef:[3,1.3],crit:14,cd:.3,kind:'phys',tun:'#2a2a3e'},
  okcu:{n:'Okçu',d:'Uzaktan hızlı oklar atar. Yüksek kritik şansı ve saldırı hızı.',g:'Saldırı · Kritik · Hız',hp:[115,21],sp:[60,7],atk:[11,5.3],matk:[3,.8],def:[3,1.4],mdef:[3,1.3],crit:12,cd:.38,kind:'phys',tun:'#3a6a3a'}};
 const SKILLS={
@@ -3722,7 +3722,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.07',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.08',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5554,8 +5554,8 @@ $('modal').addEventListener('click',ev=>{if(!modalDown&&(Date.now()-cvDownAt<900
 let menuView='home',newCls='savasci';
 function slotSummary(i){const s=readSlot(i);if(!s||!CLS[s.cls])return null;return{name:String(s.name||'?').slice(0,12),cls:s.cls,lv:clamp(+s.lv||1,1,MAXLV),map:clamp(+s.map||0,0,7),raw:s}}
 /* v6.51: sınıf kartlarında güç çubukları */
-const CLSR={savasci:{v:[3,5,2,1]},buyucu:{v:[5,2,2,3]},ninja:{v:[4,2,5,3]},okcu:{v:[5,2,4,2]}};
-function clsBars(k){const v=(CLSR[k]||{v:[3,3,3,2]}).v,L=['Hasar','Dayanıklılık','Hız','Zorluk'],C=['#ff7a4a','#5ac8ff','#7cf07c','#c79bff'];return'<div class="cbars">'+L.map((l,i)=>'<div><span>'+l+'</span><i>'+[0,1,2,3,4].map(j=>'<u style="background:'+(j<v[i]?C[i]:'rgba(255,255,255,.12)')+'"></u>').join('')+'</i></div>').join('')+'</div>'}
+/* v7.08: dengeli gösterim — her sınıfın toplam gücü eşit (13), farkı güçlü yönleri */const CLSR={savasci:{v:[3,5,3,2,1]},buyucu:{v:[5,2,2,4,3],h:'Büyü Hasarı'},ninja:{v:[4,3,5,1,3]},okcu:{v:[4,2,3,4,2]}};
+function clsBars(k){const R=CLSR[k]||{v:[3,3,3,3,2]},v=R.v,L=[R.h||'Hasar','Dayanıklılık','Hız','Menzil','Zorluk'],C=['#ff7a4a','#5ac8ff','#7cf07c','#ffd86b','#c79bff'];return'<div class="cbars">'+L.map((l,i)=>'<div><span>'+l+'</span><i>'+[0,1,2,3,4].map(j=>'<u style="background:'+(j<v[i]?C[i]:'rgba(255,255,255,.12)')+'"></u>').join('')+'</i></div>').join('')+'</div>'}
 function renderMenu(v){menuView=v||menuView;const b=$('menub');let h='';
  if(menuView==='home'){let last=-1,lt=-1,nf=0;for(let i=0;i<NSL;i++){const q=slotSummary(i);if(q){nf++;const t=+(q.raw&&q.raw.ts)||0;if(t>lt){lt=t;last=i}}}const ls=last>=0?slotSummary(last):null;
   h='<div class="tscr"><div class="theroes">'+Object.keys(CLS).map(k=>'<canvas id="th_'+k+'" width="150" height="190"></canvas>').join('')+'</div><div class="big-t ttl">Ejder Diyarı</div><p class="sub tsub">⚔️ Aksiyon RPG · 4 sınıf · 300 seviye · 12 diyar</p>'+
