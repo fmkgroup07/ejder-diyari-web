@@ -2704,11 +2704,12 @@ function drawProj(){for(const p of PROJ){ctx.save();ctx.translate(p.x,p.y);ctx.r
 
 /* ---------- atmosfer: hava durumu, gece-gündüz, seviye gösterisi, süsler (v5.6) ---------- */
 let ENV={t:performance.now(),wx:[],amb:[],dk:null,flash:0,lvb:null,pill:[],smk:0,bolt:0},HSTOP=0,HSLT=0,SLOWT=0;
-const gHour=()=>((Date.now()+3*3600e3)%7200000)/7200000*24;
+const GDAYMS=5*3600e3;/* v7.18: 5 saatlik gün; 24'ü tam bölmediği için her gün aynı saatte farklı bir vakit görülür */
+const gHour=()=>((Date.now()+3*3600e3)%GDAYMS)/GDAYMS*24;
 function envNight(){if(window.ENVN!=null)return window.ENVN;if(SET.envOff)return 0;const h=gHour();if(h>=20||h<4)return .5;if(h>=18)return (h-18)/2*.5;if(h<6)return (6-h)/2*.5;return 0}
 function envDusk(){if(SET.envOff)return 0;const h=gHour();return h>=16.5&&h<19.5?Math.sin((h-16.5)/3*Math.PI)*.14:h>=4.5&&h<7?Math.sin((h-4.5)/2.5*Math.PI)*.08:0}
 function envWeather(){if(window.ENVW)return window.ENVW;if(SET.envOff)return'clear';const m=P.map;if(m===3||m===8||(m===0&&XMAS()))return'snow';if(m===4||m===10||m===7)return'ember';if(m===2||m===9)return'fog';if(m===1)return'sand';if(m===5||m===11)return'void';const d=new Date(Date.now()+3*3600e3);return (d.getUTCHours()*60+d.getUTCMinutes())%40<4?'rain':'clear'}/* v6.49: yağmur seyrek — her 40 dakikada 4 dakika */
-function lvShow(lv){const ex=ENV.pill.find(p=>p.me);if(ex)ex.t=1.6;else ENV.pill.push({x:P.x,y:P.y,t:1.6,me:1});ENV.flash=Math.max(ENV.flash,.35)}
+function lvShow(lv){const ex=ENV.pill.find(p=>p.me);if(ex)ex.t=1.6;else ENV.pill.push({x:P.x,y:P.y,t:1.6,me:1});ENV.flash=Math.max(ENV.flash,.2)}
 function envFx(cx,cy){const now=performance.now(),dt=Math.min(.05,(now-ENV.t)/1000);ENV.t=now;const q=GFX.q,live=running||!paused,wz=(x,y)=>[(x-cx)*SC,(y-cy)*SC];
  const night=envNight(),wt=envWeather();if(running&&ENV.ak!==wt){ENV.ak=wt;try{ambSet(wt)}catch(e){}}if(running&&night>.3&&Math.random()<dt*.25)try{SFX.chirp()}catch(e){}const N=q===2?1.2:q===1?.9:.7;
  // ortam: baca dumanı, kelebek, ateş böceği
@@ -3792,7 +3793,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.17',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.18',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -5876,15 +5877,14 @@ window.demoHitFlash=function(){const f=mk('demoFlash');f.style.background='radia
 window.demoLevelUp=function(lv){
  let b=document.getElementById('demoLvBanner');
  if(!b){b=document.createElement('div');b.id='demoLvBanner';
-  b.innerHTML='<div class="demoLvBox"><div class="demoLvRays"></div><div class="demoLvRing"></div><div class="demoLvTxt"></div><div class="demoLvSub">SEVİYE ATLADIN · +3 STATÜ PUANI</div></div>';
+  b.innerHTML='<div class="demoLvBox"><div class="demoLvRing"></div><div class="demoLvTxt"></div><div class="demoLvSub">SEVİYE ATLADIN · +3 STATÜ PUANI</div></div>';
   document.body.appendChild(b)}
  b.querySelector('.demoLvTxt').textContent='SEVİYE '+lv;
  b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
- clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),3500);
+ clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),2300);
  try{
-  burst(P.x,P.y,'#ffe9a0',46);
-  FX.push({k:'ring',x:P.x,y:P.y,r0:12,r1:170,t:.9,max:.9,col:'#fff0b0'});
-  FX.push({k:'ring',x:P.x,y:P.y,r0:6,r1:110,t:.65,max:.65,col:'#ffb02a'});
+  burst(P.x,P.y,'#ffe9a0',18);
+  FX.push({k:'ring',x:P.x,y:P.y,r0:12,r1:150,t:.7,max:.7,col:'#fff0b0'});
  }catch(e){}
 };
 
@@ -6170,17 +6170,17 @@ body{font-size:15px}
 #demoVig.on{opacity:1;animation:demoVigP 1.2s ease-in-out infinite}
 @keyframes demoVigP{50%{box-shadow:inset 0 0 170px 56px rgba(220,30,14,.78)}}
 #demoLvBanner{position:fixed;inset:0;z-index:28;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0}
-#demoLvBanner.on{animation:demoLvIn 3.4s ease-out forwards}
+#demoLvBanner.on{animation:demoLvIn 2.2s ease-out forwards}
 @keyframes demoLvIn{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
 .demoLvBox{position:relative;text-align:center;transform:scale(.7)}
 #demoLvBanner.on .demoLvBox{animation:demoLvPop .6s cubic-bezier(.2,1.7,.35,1) forwards}
 @keyframes demoLvPop{to{transform:scale(1)}}
 .demoLvRays{position:absolute;left:50%;top:50%;width:560px;height:560px;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,rgba(255,216,107,0) 0deg 5deg,rgba(255,216,107,.38) 5deg 8deg,rgba(255,216,107,0) 8deg 18deg);border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 0 30%,transparent 66%);mask-image:radial-gradient(circle,#000 0 30%,transparent 66%);animation:demoSpin 10s linear infinite}
 @keyframes demoSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.demoLvTxt{position:relative;font:900 clamp(38px,10vmin,72px)/1 Cinzel,Georgia,serif;background:linear-gradient(180deg,#fff8d4 0%,#ffd24a 44%,#d98a1a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 20px #ffb02aaa) drop-shadow(0 4px 0 #3a1e04);letter-spacing:.04em}
+.demoLvTxt{position:relative;font:900 clamp(38px,10vmin,72px)/1 Cinzel,Georgia,serif;background:linear-gradient(180deg,#fff8d4 0%,#ffd24a 44%,#d98a1a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;letter-spacing:.04em}
 .demoLvSub{position:relative;font:800 clamp(12px,2.8vmin,18px) Inter,sans-serif;color:#ffe9b0;text-shadow:0 2px 10px #000;margin-top:8px;letter-spacing:.12em}
-.demoLvRing{position:absolute;left:50%;top:50%;width:90px;height:90px;border:4px solid #ffe08a;border-radius:50%;transform:translate(-50%,-50%);animation:demoRing 1.15s ease-out forwards}
-@keyframes demoRing{to{width:520px;height:520px;opacity:0;border-width:1px}}
+.demoLvRing{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border:3px solid #ffe08a;border-radius:50%;transform:scale(.3);will-change:transform,opacity;animation:demoRing .9s ease-out forwards}
+@keyframes demoRing{to{transform:scale(1.4);opacity:0}}
 
 
 .shopbtns{display:flex;gap:5px;flex:none;flex-wrap:nowrap}
