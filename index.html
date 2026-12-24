@@ -1171,6 +1171,7 @@ function buildMap(m){if(builtMap===m)return;builtMap=m;if(G.width!==GW){G.width=
  g.fillStyle=m===3||m===6?'rgba(220,240,255,.35)':'rgba(200,80,20,.35)';for(let i=0;i<50;i++){g.beginPath();g.arc(LX/GS-50+hash(i,1)*100,LY/GS-50+hash(i,2)*100,3+hash(i,3)*7,0,7);g.fill()}
  const sr=mulberry(1337+m*77);DEC=[];
  for(let i=0;i<2800;i++){const x=BW0+sr()*(BW1-BW0),y=BW0+sr()*(BW1-BW0),z=zoneAt(x,y),r=sr(),s=.7+sr()*.6,v=sr();if(z==='v')continue;if(Math.abs(x-CX)<34||Math.abs(y-CY)<34)continue;DEC.push({x,y,z,k:r<.4?'tree':r<.56?'rock':'flower',s,v})}
+ try{g.save();g.setTransform(1,0,0,1,0,0);g.filter='saturate(1.18) contrast(1.05) brightness(1.03)';g.drawImage(G,0,0);g.restore()}catch(e){}
  {const old=GB;GB=null;try{if(old&&old.close)old.close()}catch(e){}const bm=m;try{if(window.createImageBitmap)createImageBitmap(G).then(b=>{if(builtMap!==bm){b.close();return}GB=b;MBGK='';try{G.width=G.height=1}catch(e){}}).catch(()=>{})}catch(e){}}}
 
 /* ---------- spawning ---------- */
@@ -1201,7 +1202,7 @@ function manageSpawns(dt){spawnT-=dt;if(spawnT>0)return;spawnT=.4;
 function addText(x,y,s,col,size,k){if(k==null&&/^-?[\d.,]+[KMB]?$/.test(String(s)))k=col==='#ffd23f'?'crit':col==='#d8c0ff'?'mag':col==='#ff3a2a'||String(s)[0]==='-'?'hurt':'phys';if(!k){let n=0;for(const o of TX)if(!o.k&&o.ts>time-.45&&Math.abs(o.x-x)<70)n++;y-=Math.min(n,4)*15}let vx=0;if(k){const sd=(addText.sd=-(addText.sd||1));x+=sd*rnd(k==='hurt'?26:14,k==='hurt'?38:28);vx=sd*rnd(12,34);let n=0,old=-1;for(let i=0;i<TX.length;i++)if(TX[i].k){n++;if(old<0)old=i}if(n>=(GFX.weak?10:GFX.q===2?24:16)&&old>=0)TX.splice(old,1)}TX.push({x,y,s,col,size:size||15,t:k?1:.9,m:k?1:.9,k,vx,ts:time})}
 const DMGS={phys:['#ffffff','#ffd9a0','#5a2a08'],mag:['#f0e0ff','#a070ff','#2a0a5a'],crit:['#fff6a0','#ff8a1a','#5a1a00'],hurt:['#ffb0a8','#ff2a1a','#3a0000'],heal:['#d0ffd0','#3ad04a','#0a3a0a']};
 function dmgText(t){const st=DMGS[t.k]||DMGS.phys,age=t.m-t.t,cr=t.k==='crit',pop=age<.14?(cr?2.1:1.6)-age/.14*(cr?1.1:.6):1,sz=t.size*pop*(cr?1.38:1);ctx.save();ctx.translate(t.x,t.y);ctx.font='900 '+sz+'px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';const g=ctx.createLinearGradient(0,-sz*.8,0,sz*.1);g.addColorStop(0,st[0]);g.addColorStop(1,st[1]);if(t.k==='mag'||t.k==='crit'){ctx.shadowColor=st[1];ctx.shadowBlur=8}ctx.lineWidth=Math.max(3,sz*.2);ctx.strokeStyle=st[2];ctx.strokeText(t.s,0,0);ctx.shadowBlur=0;ctx.fillStyle=g;ctx.fillText(t.s,0,0);ctx.restore()}
-function burst(x,y,col,n,g){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(60,220);PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rnd(.25,.6),col,s:rnd(2,4),g})}}
+function burst(x,y,col,n,g){const cap=GFX.weak?140:320;if(PT.length>cap)n=Math.min(n,2);else if(PT.length+n>cap)n=cap-PT.length;for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(60,220);PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rnd(.25,.6),col,s:rnd(2,4),g})}}
 /* v7.23: aynı anda en fazla 2 bildirim; fazlası sıraya girer, aynı yazı tekrarlanmaz */
 const TQ=[];function toastNext(){const c=$('toasts');if(!c)return;while(TQ.length&&c.children.length<2){const a=TQ.shift();toast0(a[0],a[1],a[2])}}
 function toast(m,big,col){const c=$('toasts');if(!c)return;m=String(m);for(const ch of c.children)if(ch._m===m)return;if(TQ.some(a=>a[0]===m))return;if(c.children.length>=2){TQ.push([m,big,col]);if(TQ.length>6)TQ.splice(0,TQ.length-6);return}toast0(m,big,col)}
@@ -1417,6 +1418,17 @@ function streakKill(e){if(!e||e.clone||e.remote||e.stone||GEV&&GEV.k==='wb')retu
 const MONL={n:0,t:0};
 function menuDay(){let a=[];try{const w=wev();a.push('📅 Bugün: '+w.i+' '+w.n+' — '+w.d)}catch(e){}try{if(XMAS())a.push('🎄 Yılbaşı etkinliği: canavarlardan hediye kutusu')}catch(e){}try{if(ysOn())a.push('🆕 Yeni sunucu şenliği: %'+Math.round(YSD*100)+' indirim')}catch(e){}return a.length?'<div style="margin:6px 0;padding:6px 10px;border:1px solid #ffd86b44;border-radius:10px;background:#0006;font-size:12px;color:#ffe9b0;line-height:1.5">'+a.join('<br>')+'</div>':''}
 async function menuOnl(){if(!CLOUD.user||Date.now()-MONL.t<60000)return;MONL.t=Date.now();try{const d=await RT.get('online');let n=0;if(d&&typeof d==='object'){let ref=0;for(const u in d){const v=d[u];if(v&&v.ts>ref)ref=v.ts}for(const u in d){const v=d[u];if(v&&v.ts&&ref-v.ts<180000)n++}}MONL.n=n;const el=$('tonl');if(el)el.textContent=n?' · 🟢 '+n+' çevrimiçi':''}catch(e){}}
+/* v7.25: süsler (çiçek/taş) bir kez çizilip resim olarak saklanır; her karede sadece kopyalanır. Çiçekler bölge renkleriyle daha zengin. */
+function decSpr(m,k,v){const M=MAPS[m];return sprGet('dec|'+m+'|'+k+'|'+v,()=>{const c=document.createElement('canvas'),S=64;c.width=c.height=S;const g=c.getContext('2d'),C=S/2;
+ if(k==='rock'){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(C,C+10,22,7,0,0,6.28);g.fill();g.fillStyle=M.rock;g.beginPath();g.ellipse(C,C,20,14,0,0,6.28);g.fill();g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(C-6,C-5,9,5,0,0,6.28);g.fill();return c}
+ const col=M.fl[v]||'#fff',alt=M.fl[(v+1)%4]||col;if(m===3||m===6){g.fillStyle=col;g.beginPath();g.ellipse(C,C,18,8,0,0,6.28);g.fill();g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.ellipse(C-4,C-2,7,3,0,0,6.28);g.fill();return c}
+ g.strokeStyle='rgba(40,90,30,.55)';g.lineWidth=2;for(const[dx,dy]of[[-9,8],[0,10],[9,7]]){g.beginPath();g.moveTo(C+dx*.4,C+14);g.lineTo(C+dx,C+dy-6);g.stroke()}
+ for(const[dx,dy,r,cc]of[[0,-4,6,col],[-10,4,5,alt],[10,3,5,col]]){g.fillStyle=cc;for(let i=0;i<5;i++){const a=i*1.2566;g.beginPath();g.arc(C+dx+Math.cos(a)*r*.7,C+dy+Math.sin(a)*r*.7,r*.55,0,6.28);g.fill()}g.fillStyle='#ffe066';g.beginPath();g.arc(C+dx,C+dy,r*.38,0,6.28);g.fill()}return c})}
+/* v7.25: yaşayan dünya — gündüz kelebekler, gece ateş böcekleri (sayı sınırlı, durum tutmaz) */
+function ambDraw(cx,cy,vw,vh){if(GFX.weak||GFX.q<1)return;const h=gHour(),night=h>=20||h<5,N=night?14:8;
+ for(let i=0;i<N;i++){const a=hash(i,7),b=hash(i,9),sp=.03+b*.05,x=cx+((a*vw+time*vw*sp*(i%2?1:-1))%vw+vw)%vw,y=cy+((b*vh+Math.sin(time*.7+i)*40)%vh+vh)%vh;
+  if(night){const f=.4+.6*Math.max(0,Math.sin(time*2.4+i*1.7));ctx.globalAlpha=f*.9;ctx.fillStyle='#d8ff6a';circ(x,y,2.2);ctx.globalAlpha=f*.25;circ(x,y,7);ctx.globalAlpha=1}
+  else{const fl=Math.abs(Math.sin(time*14+i)),c=['#ff8ad8','#ffd84a','#7ad8ff','#ffffff'][i%4];ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x-3,y,3.4,2.2*fl+.4,0,0,6.28);ctx.ellipse(x+3,y,3.4,2.2*fl+.4,0,0,6.28);ctx.fill();ctx.fillStyle='#3a2a1e';ctx.fillRect(x-.6,y-2,1.2,4)}}}
 function dropLoot(e){ITSRC=e&&(e.boss||e.mb||e.dg)?'b':'';try{return dropLoot0(e)}finally{ITSRC=''}}
 function dropLoot0(e){try{if(!e.clone&&!e.remote)matGain(e)}catch(_){}const g=rndi(e.gold[0],e.gold[1]);DROPS.push({x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),k:'gold',a:g,t:60});try{if(XMAS()&&!e.clone&&!e.remote&&Math.random()<(e.boss?1:e.mb?.5:e.stone?.3:.025))DROPS.push({x:e.x+rnd(-16,16),y:e.y+rnd(-16,16),k:'gift',a:1,t:120})}catch(_){}
  if(Math.random()<(e.boss||e.mb?1:e.stone?.4:.07))DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'potH',a:e.boss?6:e.mb?3:1,t:60});
@@ -2904,7 +2916,7 @@ function render(){
  ctx.setTransform(DPR*SC,0,0,DPR*SC,(-cx+sx)*DPR*SC,(-cy+sy)*DPR*SC);
  ctx.imageSmoothingEnabled=true;if(!BX.g){ctx.drawImage(GG(),cx/GS,cy/GS,vw/GS,vh/GS,cx,cy,vw,vh);gDetailDraw(cx,cy,vw,vh)}
  const L=cx-80,R=cx+vw+80,T=cy-80,B=cy+vh+100;const vis=o=>o.x>L&&o.x<R&&o.y>T&&o.y<B;const M=MAPS[P.map];
- if(ARENA||DMAP||GEV)drawArena();else if(HALL)drawHall();else for(const d of DEC){if(!vis(d))continue;if(d.k==='flower'){ctx.fillStyle=M.fl[Math.floor(d.v*4)];if(P.map===3||P.map===6){ell(d.x,d.y,9*d.s,4*d.s)}else{circ(d.x,d.y,2.2);circ(d.x+5,d.y+3,2);circ(d.x-4,d.y+4,2)}}else if(d.k==='rock'){ctx.fillStyle='rgba(0,0,0,.25)';ell(d.x,d.y+5,12*d.s,4*d.s);ctx.fillStyle=M.rock;ell(d.x,d.y,11*d.s,8*d.s);ctx.fillStyle='rgba(255,255,255,.25)';ell(d.x-3*d.s,d.y-3*d.s,5*d.s,3*d.s)}}
+ if(ARENA||DMAP||GEV)drawArena();else if(HALL)drawHall();else{for(const d of DEC){if(d.k==='tree'||!vis(d))continue;const im=decSpr(P.map,d.k,d.k==='flower'?Math.floor(d.v*4):0);const w=(d.k==='flower'?26:30)*d.s;ctx.drawImage(im,d.x-w/2,d.y-w/2,w,w)}try{ambDraw(cx,cy,vw,vh)}catch(e){}}
  if(!ARENA&&!HALL&&Math.hypot(CX-P.x,CY-P.y)<vw+VR){ctx.fillStyle='#6b4523';for(let a=0;a<6.28;a+=.06){const m=a%(Math.PI/2);if(m<.1||m>Math.PI/2-.1)continue;ctx.fillRect(CX+Math.cos(a)*VR-2,CY+Math.sin(a)*VR-7,4,12)}
   try{drawFountain()}catch(e){}try{if(XMAS())drawXTree(CX+8,CY-FTN_R-58)}catch(e){}}
  for(const t of TELE){const p=1-t.t/t.max,pu=.5+.5*Math.sin(time*(8+p*14));ctx.fillStyle='rgba(255,60,30,'+(.14+.08*pu)+')';circ(t.x,t.y,t.r);ctx.fillStyle='rgba(255,60,30,.35)';circ(t.x,t.y,t.r*p);ctx.strokeStyle='rgba(255,'+(90+Math.round(80*pu))+',40,.95)';ctx.lineWidth=2.5+pu*2;ctx.setLineDash([12,8]);ctx.lineDashOffset=-time*40;ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,6.28);ctx.stroke();ctx.setLineDash([])}
@@ -3881,7 +3893,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.24',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.25',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -6327,7 +6339,7 @@ body{font-size:15px}
 .shoprow .btn.pb{min-width:70px!important;padding:0 7px!important}
 
 /* ---------- 18. GÖRSEL KALİTE PAKETİ: dünya, canavarlar, kostümler, eşyalar ---------- */
-canvas#c{filter:saturate(1.1) contrast(1.045) brightness(1.02)}
+/* v7.25: canlılık filtresi zemine işlendi (her karede tüm ekrana filtre yok) */
 #demoVig2{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 48%,rgba(12,7,18,.26) 78%,rgba(8,4,12,.5) 100%)}
 body.ingame #demoVig2{display:block}
 /* eşya ikonları: net, parlak, taş yuvaları görünür */
