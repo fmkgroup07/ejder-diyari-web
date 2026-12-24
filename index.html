@@ -259,6 +259,7 @@ body.tablet .card:not(.wide){zoom:var(--mz);max-height:calc(100% / var(--mz))}bo
 .row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(227,181,90,.15);flex-wrap:wrap}
 .row>span{flex:1 1 160px}
 .btn.pb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15;min-width:84px}.btn.pb small{color:#ffd86b;font-size:11.5px;font-weight:800}.btn.pb[disabled] small{color:#9a8a6a}
+.isvc>p.dim{position:relative;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.isvc>p.dim.open{display:block;-webkit-line-clamp:unset}.isvc>p.dim:not(.open)::after{content:'ℹ️';position:absolute;right:0;bottom:0;padding-left:6px;background:#1a120c}
 .ysw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
 .qbox{background:rgba(0,0,0,.3);border:1px solid rgba(227,181,90,.3);border-radius:10px;padding:9px;margin:8px 0}
 .res{min-height:20px;font-weight:800;margin-top:6px}
@@ -1431,6 +1432,7 @@ function ambDraw(cx,cy,vw,vh){if(GFX.weak||GFX.q<1)return;const h=gHour(),night=
   ;
   if(night){const f=.4+.6*Math.max(0,Math.sin(time*2.4+i*1.7));ctx.globalAlpha=f*.9;ctx.fillStyle='#d8ff6a';circ(x,y,2.2);ctx.globalAlpha=f*.25;circ(x,y,7);ctx.globalAlpha=1}
   else{const fl=Math.abs(Math.sin(time*14+i)),c=['#ff8ad8','#ffd84a','#7ad8ff','#ffffff'][i%4];ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x-3,y,3.4,2.2*fl+.4,0,0,6.28);ctx.ellipse(x+3,y,3.4,2.2*fl+.4,0,0,6.28);ctx.fill();ctx.fillStyle='#3a2a1e';ctx.fillRect(x-.6,y-2,1.2,4)}}}
+document.addEventListener('click',e=>{try{const q=e.target.closest&&e.target.closest('.isvc>p.dim');if(q)q.classList.toggle('open')}catch(_){}});/* v7.29: uzun açıklamalar 2 satır, dokununca açılır */
 function dropLoot(e){ITSRC=e&&(e.boss||e.mb||e.dg)?'b':'';try{return dropLoot0(e)}finally{ITSRC=''}}
 function dropLoot0(e){try{if(!e.clone&&!e.remote)matGain(e)}catch(_){}const g=rndi(e.gold[0],e.gold[1]);DROPS.push({x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),k:'gold',a:g,t:60});try{if(XMAS()&&!e.clone&&!e.remote&&Math.random()<(e.boss?1:e.mb?.5:e.stone?.3:.025))DROPS.push({x:e.x+rnd(-16,16),y:e.y+rnd(-16,16),k:'gift',a:1,t:120})}catch(_){}
  if(Math.random()<(e.boss||e.mb?1:e.stone?.4:.07))DROPS.push({x:e.x+rnd(-18,18),y:e.y+rnd(-18,18),k:'potH',a:e.boss?6:e.mb?3:1,t:60});
@@ -3896,7 +3898,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.28',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.29',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
