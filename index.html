@@ -3900,7 +3900,7 @@ function bubble(uid,x,y,ry){{const S=LIVE.sp[uid];if(S&&S.el)spkWave(x,y-(ry||0)
 /* ---------- kendi oyun sunucumuz (WebSocket): harita ve salon konumları ----------
    Sunucuya bağlanılabilirse konumlar oradan, bağlanılamazsa Realtime Database'den gider. */
 const SRV_DEFAULT='wss://92-5-42-31.sslip.io';
-const VER='7.30',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
+const VER='7.31',WEBV='https://92-5-42-31.sslip.io/oyun/';let verWarned=false;
 function verCheck(){if(verWarned||!navigator.onLine||document.hidden)return;fetch(WEBV+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER||verWarned)return;const n=String(j.v).split('.').map(Number),o=VER.split('.').map(Number);if(n[0]<o[0]||(n[0]===o[0]&&(n[1]||0)<=(o[1]||0)))return;verWarned=true;updWhenFree(String(j.v).replace(/[^0-9.]/g,''));return;
  let e=document.createElement('div');e.id='verBar';e.innerHTML='<span>Yeni sürüm hazır ('+String(j.v).replace(/[^0-9.]/g,'')+')</span><button class="btn gold sm">Güncelle</button><b>×</b>';document.body.appendChild(e);
  e.querySelector('button').onclick=()=>{try{save();CLOUD.pushNow()}catch(x){}setTimeout(()=>location.reload(),600)};e.querySelector('b').onclick=()=>e.remove()}).catch(()=>{})}
@@ -4391,7 +4391,7 @@ async function mktCollect(){if(!CLOUD.user||!running||!P||mktCollecting)return;m
  try{const j=await CLOUD.q(':runQuery',{structuredQuery:{from:[{collectionId:'sales'}],where:{fieldFilter:{field:{fieldPath:'s'},op:'EQUAL',value:{stringValue:CLOUD.user.uid}}},limit:50}});
   for(const x of(Array.isArray(j)?j:[]).filter(x=>x.document)){const d=x.document.fields||{},v=k=>d[k]?(d[k].integerValue!=null?+d[k].integerValue:d[k].stringValue):null;if((v('sl')|0)!==slot||((v('sv')|0)||1)!==SV)continue;
    const name=x.document.name.split('/').pop(),nm=String(v('nm')||''),ise=nm.startsWith('💎');let cl=null;if(ise){cl=await wCall({op:'mclaim',id:name});if(!cl||(!cl.ok&&cl.why!=='emanet-yok'))continue}try{await CLOUD.q(':commit',{writes:[{delete:DOC('sales/'+name),currentDocument:{exists:true}}]})}catch(e){continue}
-   const ism=nm.startsWith('💜');let g;if(ise){if(!cl.ok)continue;g=cl.a}else if(ism){g=Math.floor((v('p')|0)*(1-MKTFEE));P.melmas=(P.melmas|0)+g}else{g=Math.floor((v('p')|0)*.95);P.gold+=g}save();CW.ok=Date.now();toast(String(v('bn')||'Bir oyuncu')+' eşyanı aldı: '+nm.replace(/^[💎💜]/u,'')+' · +'+fmt(g)+(ise?' 💎 elmas':ism?' 💜 mor elmas':' altın'),true,ise?'#7ad8ff':ism?'#c79bff':'#ffd86b');SFX.coin()}}
+   const ism=nm.startsWith('💜');let g;if(ise){if(!cl.ok)continue;g=cl.a}else if(ism){g=Math.min(20000,Math.floor((v('p')|0)*(1-MKTFEE)));P.melmas=(P.melmas|0)+g}else{g=Math.min(5e8,Math.floor((v('p')|0)*.95));P.gold+=g}/* v7.31: tek satıştan imkânsız kazanç alınamaz */save();CW.ok=Date.now();toast(String(v('bn')||'Bir oyuncu')+' eşyanı aldı: '+nm.replace(/^[💎💜]/u,'')+' · +'+fmt(g)+(ise?' 💎 elmas':ism?' 💜 mor elmas':' altın'),true,ise?'#7ad8ff':ism?'#c79bff':'#ffd86b');SFX.coin()}}
  catch(e){}finally{mktCollecting=false}}
 setInterval(()=>{if(running&&CLOUD.user&&!paused&&!document.hidden)mktCollect()},90000);
 
